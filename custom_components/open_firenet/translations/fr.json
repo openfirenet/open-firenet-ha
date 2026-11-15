@@ -81,6 +81,9 @@
       "hopper_lid": {
         "name": "Couvercle du réservoir"
       },
+      "hopper_low_level": {
+        "name": "Niveau bas de granulés"
+      },
       "schedule_pending": {
         "name": "Modifications des plages en attente"
       },
@@ -189,6 +192,9 @@
       },
       "air_flaps_target_percent": {
         "name": "Consigne volets d'air"
+      },
+      "hopper_fill_percent": {
+        "name": "Remplissage de la trémie"
       },
       "insertion_motor": {
         "name": "Moteur d'insertion"

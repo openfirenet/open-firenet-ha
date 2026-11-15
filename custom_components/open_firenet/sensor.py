@@ -17,7 +17,7 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -32,6 +32,8 @@ class OpenFirenetSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
     # Only create the entity when the bridge reports a value for it (e.g. air flaps, which not every stove has).
     optional: bool = False
+    offered_fn: Callable[[dict[str, Any]], bool] | None = None
+    available_fn: Callable[[dict[str, Any]], bool] | None = None
 
 
 # Without a RIKA room sensor the stove reports its "no sensor" constant (raw 1024 -> 102.4 degC). Newer bridge
@@ -74,6 +76,10 @@ def _stove_state(data: dict[str, Any]) -> str | None:
     if state is None:
         return None
     return state if state in STOVE_STATES else "unknown"
+
+
+def _hopper_enabled(data: dict[str, Any]) -> bool:
+    return data.get("sensors", {}).get("hopper_enabled") is True
 
 
 SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
@@ -174,6 +180,17 @@ SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
         optional=True,
         value_fn=lambda data: data.get("sensors", {}).get("air_flaps_target_percent"),
     ),
+    OpenFirenetSensorEntityDescription(
+        key="hopper_fill_percent",
+        name="Pellet Hopper Fill",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:storage-tank",
+        optional=True,
+        offered_fn=_hopper_enabled,
+        available_fn=_hopper_enabled,
+        value_fn=lambda data: data.get("sensors", {}).get("hopper_fill_percent"),
+    ),
     # The bridge gives these two only in its list of raw values. The stove's display shows the motor in per mille
     # and its current without a unit, so only the motor has a unit.
     OpenFirenetSensorEntityDescription(
@@ -245,14 +262,36 @@ async def async_setup_entry(
     registry = er.async_get(hass)
 
     def _offered(description: OpenFirenetSensorEntityDescription) -> bool:
-        if not description.optional or description.value_fn(coordinator.data) is not None:
+        if not description.optional:
+            return True
+        if description.offered_fn is not None:
+            if description.offered_fn(coordinator.data):
+                return True
+        elif description.value_fn(coordinator.data) is not None:
             return True
         # An optional sensor that already exists stays: the bridge may just not have read its value yet after a restart,
         # and a sensor that is dropped for that reason shows as "no longer provided by the integration" (issue #65).
         unique_id = f"{entry.entry_id}_sensor_{description.key}"
         return registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None
 
-    async_add_entities([OpenFirenetSensor(coordinator, entry, description) for description in SENSOR_TYPES if _offered(description)])
+    offered = [description for description in SENSOR_TYPES if _offered(description)]
+    async_add_entities([OpenFirenetSensor(coordinator, entry, description) for description in offered])
+    added_keys = {description.key for description in offered}
+
+    @callback
+    def _add_new_optional_entities() -> None:
+        new_descriptions = [
+            description
+            for description in SENSOR_TYPES
+            if description.key not in added_keys and _offered(description)
+        ]
+        if new_descriptions:
+            added_keys.update(description.key for description in new_descriptions)
+            async_add_entities(
+                [OpenFirenetSensor(coordinator, entry, description) for description in new_descriptions]
+            )
+
+    entry.async_on_unload(coordinator.async_add_listener(_add_new_optional_entities))
 
 
 class OpenFirenetSensor(CoordinatorEntity[OpenFirenetCoordinator], SensorEntity):
@@ -288,3 +327,10 @@ class OpenFirenetSensor(CoordinatorEntity[OpenFirenetCoordinator], SensorEntity)
     @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def available(self) -> bool:
+        description = self.entity_description
+        return super().available and (
+            description.available_fn is None or description.available_fn(self.coordinator.data)
+        )

@@ -81,6 +81,9 @@
       "hopper_lid": {
         "name": "Pellet Hopper Lid"
       },
+      "hopper_low_level": {
+        "name": "Low Pellet Level"
+      },
       "schedule_pending": {
         "name": "Schedule changes pending"
       },
@@ -189,6 +192,9 @@
       },
       "air_flaps_target_percent": {
         "name": "Air Flaps Target"
+      },
+      "hopper_fill_percent": {
+        "name": "Pellet Hopper Fill"
       },
       "insertion_motor": {
         "name": "Insertion Motor"

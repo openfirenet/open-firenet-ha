@@ -81,6 +81,9 @@
       "hopper_lid": {
         "name": "Coperchio del serbatoio pellet"
       },
+      "hopper_low_level": {
+        "name": "Livello pellet basso"
+      },
       "schedule_pending": {
         "name": "Modifiche alle fasce orarie in sospeso"
       },
@@ -189,6 +192,9 @@
       },
       "air_flaps_target_percent": {
         "name": "Posizione impostata delle serrande dell'aria"
+      },
+      "hopper_fill_percent": {
+        "name": "Livello di riempimento del serbatoio pellet"
       },
       "insertion_motor": {
         "name": "Motore di inserimento"
