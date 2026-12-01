@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- "External Request" diagnostic sensor: the stove's external request input, the contact a room thermostat or an interlock is wired to. (#163 of the firmware repository)
+
 ## v2.20.0 (2026-11-16)
 
 ### New

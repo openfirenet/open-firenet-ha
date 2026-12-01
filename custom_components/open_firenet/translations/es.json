@@ -78,6 +78,9 @@
       "problem": {
         "name": "Error estufa"
       },
+      "external_request": {
+        "name": "Solicitud externa"
+      },
       "hopper_lid": {
         "name": "Tapa del depósito"
       },
