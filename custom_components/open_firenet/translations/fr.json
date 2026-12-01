@@ -78,6 +78,9 @@
       "problem": {
         "name": "Erreur poêle"
       },
+      "external_request": {
+        "name": "Demande externe"
+      },
       "hopper_lid": {
         "name": "Couvercle du réservoir"
       },

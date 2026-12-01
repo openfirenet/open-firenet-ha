@@ -53,6 +53,23 @@ BINARY_SENSOR_TYPES: tuple[OpenFirenetBinarySensorDescription, ...] = (
             else bool(data.get("stove", {}).get("state_mask", 0) & 2)
         ),
     ),
+    # The stove's external request input, the contact a room thermostat or an interlock is wired to (issue #163).
+    # Bridges from 5.3 send it as sensors.external_request; older ones only in raw_sensors. Unknown when absent.
+    OpenFirenetBinarySensorDescription(
+        key="external_request",
+        name="External Request",
+        icon="mdi:electric-switch",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: (
+            data["sensors"]["external_request"]
+            if data.get("sensors", {}).get("external_request") is not None
+            else (
+                bool(data["raw_sensors"]["externalRequest"])
+                if "externalRequest" in data.get("raw_sensors", {})
+                else None
+            )
+        ),
+    ),
     OpenFirenetBinarySensorDescription(
         key="eco_mode_possible",
         name="Eco Mode Possible",
@@ -121,7 +138,7 @@ class OpenFirenetBinarySensor(
         }
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.coordinator.data)
 
 

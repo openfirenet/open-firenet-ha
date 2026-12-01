@@ -78,6 +78,9 @@
       "problem": {
         "name": "Stove Error"
       },
+      "external_request": {
+        "name": "External Request"
+      },
       "hopper_lid": {
         "name": "Pellet Hopper Lid"
       },

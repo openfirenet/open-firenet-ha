@@ -78,6 +78,9 @@
       "problem": {
         "name": "Ofenfehler"
       },
+      "external_request": {
+        "name": "Externe Anforderung"
+      },
       "hopper_lid": {
         "name": "Pelletbehälter-Deckel"
       },

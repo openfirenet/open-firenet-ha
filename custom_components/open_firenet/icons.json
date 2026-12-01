@@ -95,6 +95,9 @@
           "off": "mdi:check-circle-outline"
         }
       },
+      "external_request": {
+        "default": "mdi:electric-switch"
+      },
       "hopper_lid": {
         "default": "mdi:tray-arrow-up",
         "state": {

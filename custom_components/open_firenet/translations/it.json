@@ -78,6 +78,9 @@
       "problem": {
         "name": "Errore della stufa"
       },
+      "external_request": {
+        "name": "Richiesta esterna"
+      },
       "hopper_lid": {
         "name": "Coperchio del serbatoio pellet"
       },
