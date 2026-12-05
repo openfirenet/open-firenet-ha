@@ -120,6 +120,7 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `number.open_firenet_frost_protection_temperature` | Frost Protection Temperature | Target temperature maintained when frost protection is active | 4.0°C – 10.0°C (step 1.0) |
 | `number.open_firenet_bake_target_temperature` | Bake Target Temperature | Baking oven chamber target temperature *(DOMO BACK model 23)* | 130°C – 340°C (step 5) |
 | `number.open_firenet_room_temperature_offset` | Room Temperature Offset | Room temperature sensor calibration offset | -4.0°C – +4.0°C (step 0.1) |
+| `number.open_firenet_thermostat_power_level` | Thermostat Power Level | One of the stove's thermostat settings; its effect on the regulation is not known *(firmware 2.25, 2.28 and 2.29, bridge firmware after 5.3.0)* | 1 – 4 (step 1) |
 | `number.open_firenet_multiair_1_convection_trim` | MultiAir 1 Convection Trim | Fan 1 convection speed trim *(MultiAir models)* | -30% to +30% (step 5) |
 | `number.open_firenet_multiair_2_convection_trim` | MultiAir 2 Convection Trim | Fan 2 convection speed trim *(MultiAir models)* | -30% to +30% (step 5) |
 
@@ -142,6 +143,8 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `sensor.open_firenet_pellets_consumed` | Pellets Consumed | kg | Total cumulative pellets burned |
 | `sensor.open_firenet_pellet_operating_hours` | Pellet Operating Hours | h | Total runtime in pellet mode |
 | `sensor.open_firenet_service_countdown` | Service Countdown | kg | Remaining kg before scheduled maintenance |
+| `sensor.open_firenet_ignitions` | Ignitions | — | Ignitions in the stove's life, as in its Info menu (diagnostic) |
+| `sensor.open_firenet_on_off_cycles` | On/Off Cycles | — | On / off cycles of the stove, as in its Info menu (diagnostic) |
 | `sensor.open_firenet_flue_draft_fan_speed` | Flue Draft Fan Speed | RPM | Exhaust draft fan speed |
 | `sensor.open_firenet_pellet_auger_speed` | Pellet Auger Speed | RPM | Auger feeder motor speed |
 | `sensor.open_firenet_stove_state` | Stove State | — | State of the stove, shown in your language. Its value is a key to use in automations: `off`, `standby`, `ignition`, `flame_start`, `heating`, `cleaning`, `burn_off`, `splitlog`, `splitlog_check`, `splitlog_refuel`, `splitlog_no_refuel`, `unknown` |

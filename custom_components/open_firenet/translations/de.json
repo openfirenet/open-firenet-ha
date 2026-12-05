@@ -134,6 +134,9 @@
       },
       "multiair_2_area": {
         "name": "MultiAir 2 Konvektionsabgleich"
+      },
+      "thermostat_power_level": {
+        "name": "Thermostat: Leistungsstufe"
       }
     },
     "sensor": {
@@ -213,6 +216,12 @@
       },
       "warning_code": {
         "name": "Warncode"
+      },
+      "ignition_count": {
+        "name": "Zündungen"
+      },
+      "on_off_cycles": {
+        "name": "Ein/Aus-Zyklen"
       }
     },
     "time": {

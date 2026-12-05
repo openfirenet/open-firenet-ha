@@ -134,6 +134,9 @@
       },
       "multiair_2_area": {
         "name": "MultiAir 2 Convection Trim"
+      },
+      "thermostat_power_level": {
+        "name": "Thermostat Power Level"
       }
     },
     "sensor": {
@@ -213,6 +216,12 @@
       },
       "warning_code": {
         "name": "Warning Code"
+      },
+      "ignition_count": {
+        "name": "Ignitions"
+      },
+      "on_off_cycles": {
+        "name": "On/Off Cycles"
       }
     },
     "time": {
