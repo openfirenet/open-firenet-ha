@@ -134,6 +134,9 @@
       },
       "multiair_2_area": {
         "name": "Correction convection MultiAir 2"
+      },
+      "thermostat_power_level": {
+        "name": "Thermostat : niveau de puissance"
       }
     },
     "sensor": {
@@ -213,6 +216,12 @@
       },
       "warning_code": {
         "name": "Code d'avertissement"
+      },
+      "ignition_count": {
+        "name": "Allumages"
+      },
+      "on_off_cycles": {
+        "name": "Cycles marche/arrêt"
       }
     },
     "time": {

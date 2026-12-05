@@ -71,6 +71,9 @@
       },
       "multiair_2_area": {
         "default": "mdi:fan-chevron-up"
+      },
+      "thermostat_power_level": {
+        "default": "mdi:gauge"
       }
     },
     "binary_sensor": {
@@ -148,6 +151,12 @@
       },
       "uptime_seconds": {
         "default": "mdi:clock-outline"
+      },
+      "ignition_count": {
+        "default": "mdi:fire-alert"
+      },
+      "on_off_cycles": {
+        "default": "mdi:power-cycle"
       }
     }
   }
