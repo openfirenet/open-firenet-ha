@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.22.0 (2026-12-10)
 
 ### New
 - "Thermostat Power Level" setting (1 to 4), one of the stove's thermostat settings, for stoves on firmware 2.25, 2.28 and 2.29. It needs a bridge on firmware later than 5.3.0 and appears only when the bridge sends it. (#175 of the firmware repository)
