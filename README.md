@@ -11,15 +11,19 @@ Custom Home Assistant integration for RIKA pellet stoves controlled via the [ope
 ## Features
 
 - **Thermostat Control**: Power on/off, target room temperature, operating mode presets (*Manual*, *Auto*, *Comfort*), and heating power (30%–100%).
+- **Power Switch**: a switch that turns the stove on or off, as the thermostat does, for custom cards and automations.
 - **MultiAir 1 & 2 Fan Controls**: Dedicated fan entities for MultiAir convection fans with on/off, Auto regulation, and manual speeds 1 to 5 (created for the models sold with MultiAir, or on your choice in the options).
 - **MultiAir Convection Trim**: Number sliders for -30% to +30% fine tuning of convection output.
 - **Weekly Heating Schedule**: Enable or disable the stove's internal weekly heating schedule via a switch, and adjust the setback temperature (10°C–25°C).
 - **Heating Schedule From Home Assistant**: Draw the week as a Home Assistant schedule and copy it to the stove with one button; time entities per slot are available for automations.
 - **Eco Mode**: a switch for the stove's eco mode, offered only when the stove says the mode is possible (it can always be switched off), and a diagnostic sensor *Eco Mode Possible*.
-- **Stoves on firmware 2.25** (e.g. SUMO, early support, needs bridge firmware 4.9 or later): they take one heating time range a day, so the integration creates 14 time entities instead of 28 and refuses to copy a Home Assistant schedule that has more than one range a day.
+- **Stoves on firmware 2.25** (e.g. SUMO, needs bridge firmware 4.9 or later, and 5.3 or later for the stove model and the counters): they take one heating time range a day, so the integration creates 14 time entities instead of 28 and refuses to copy a Home Assistant schedule that has more than one range a day.
 - **Hopper Lid Sensor**: Real-time detection when the pellet hopper lid is opened.
-- **Full Sensor Telemetry**: Room temperature, combustion chamber temperature, mainboard temperature, pellet consumption counters, service countdown, draft and auger RPMs, operating state, and WiFi signal strength.
-- **27 RIKA Stove Models**: Automatic model detection and naming in device registry (DOMO, PARO, SUMO, FILO, COMO, etc.).
+- **Full Sensor Telemetry**: Room temperature, target temperature, combustion chamber temperature, board temperature, pellet consumption counters, service countdown, draft and auger RPMs, operating state, error and warning codes, and WiFi signal strength.
+- **Lifetime Counters**: ignitions and on/off cycles, as in the stove's Info menu.
+- **Thermostat Power Level**: one of the stove's thermostat settings (1 to 4), on firmware 2.25, 2.28 and 2.29 with bridge firmware 5.4.0 or later.
+- **Bridge Firmware Updates**: a new bridge firmware shows in Home Assistant's updates and is installed over Wi-Fi from there.
+- **36 RIKA and ANIMO Stove Models**: Automatic model detection and naming in device registry (DOMO, PARO, SUMO, FILO, COMO, ANIMO PURE, etc.).
 - **Five languages**: English, French, German, Italian and Spanish, for the entity names and the stove states.
 
 ---
@@ -62,7 +66,7 @@ Copy the `custom_components/open_firenet/` directory into your Home Assistant `<
 |---|---|---|
 | `climate.open_firenet` | Open Firenet | Main thermostat: target temperature (14–28°C), HVAC mode (`heat`/`off`), preset mode (`manual`, `auto`, `comfort`), heating power (30–100%) |
 
-### Fan *(MultiAir models: DOMO, DOMO BACK, PARO, SONO, CONNECT, PRIMO MULTIAIR, SUMO MULTIAIR, ROCO MULTIAIR)*
+### Fan *(MultiAir models: DOMO, DOMO BACK, PARO, SONO, CONNECT, PRIMO MULTIAIR, SUMO MULTIAIR, ROCO MULTIAIR; ANIMO AVITO, PURE, ADUO)*
 
 The MultiAir entities are created for these models only. If your stove has MultiAir and is another model, tick **My stove has MultiAir** in the options of the integration (Configure).
 | Entity ID | Name | Description |
@@ -109,7 +113,7 @@ The **Install** button downloads the release, checks its signature and checksum,
 
 - The bridge must be able to open a TCP connection back to Home Assistant (check the firewall if your bridge is on another network).
 - If you set an update password with the installer, enter it in the options of the integration.
-- The installation is refused while the stove is burning, because the bridge restarts.
+- The installation is refused until the stove is switched off (standby is not enough), because the bridge restarts.
 - A bridge whose update slot is too small for the new firmware needs one USB installation with the [installer](https://github.com/openfirenet/open-firenet-installer) first; the error message says so.
 
 ### Number
@@ -120,7 +124,7 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `number.open_firenet_frost_protection_temperature` | Frost Protection Temperature | Target temperature maintained when frost protection is active | 4.0°C – 10.0°C (step 1.0) |
 | `number.open_firenet_bake_target_temperature` | Bake Target Temperature | Baking oven chamber target temperature *(DOMO BACK model 23)* | 130°C – 340°C (step 5) |
 | `number.open_firenet_room_temperature_offset` | Room Temperature Offset | Room temperature sensor calibration offset | -4.0°C – +4.0°C (step 0.1) |
-| `number.open_firenet_thermostat_power_level` | Thermostat Power Level | One of the stove's thermostat settings; its effect on the regulation is not known *(firmware 2.25, 2.28 and 2.29, bridge firmware after 5.3.0)* | 1 – 4 (step 1) |
+| `number.open_firenet_thermostat_power_level` | Thermostat Power Level | One of the stove's thermostat settings; its effect on the regulation is not known *(firmware 2.25, 2.28 and 2.29, bridge firmware 5.4.0 or later)* | 1 – 4 (step 1) |
 | `number.open_firenet_multiair_1_convection_trim` | MultiAir 1 Convection Trim | Fan 1 convection speed trim *(MultiAir models)* | -30% to +30% (step 5) |
 | `number.open_firenet_multiair_2_convection_trim` | MultiAir 2 Convection Trim | Fan 2 convection speed trim *(MultiAir models)* | -30% to +30% (step 5) |
 
@@ -131,6 +135,7 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `binary_sensor.open_firenet_combustion_active` | Combustion Active | — | Stove is actively burning pellets / flame present |
 | `binary_sensor.open_firenet_stove_error` | Stove Error | `problem` | Stove reports an error state |
 | `binary_sensor.open_firenet_pellet_hopper_lid` | Pellet Hopper Lid | `door` | Open (`on`) when pellet hopper lid is raised |
+| `binary_sensor.open_firenet_external_request` | External Request | — | State of the stove's external request input, the contact a room thermostat or an interlock is wired to *(Diagnostic)* |
 | `binary_sensor.open_firenet_eco_mode_possible` | Eco Mode Possible | — | `on` when the stove says its eco mode is possible *(Diagnostic; stoves that have an eco mode)* |
 
 ### Sensors
@@ -139,14 +144,20 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `sensor.open_firenet_room_temperature` | Room Temperature | °C | Current ambient room temperature |
 | `sensor.open_firenet_target_temperature` | Target Temperature | °C | Target room temperature of the comfort mode, as the thermostat shows it; can be graphed |
 | `sensor.open_firenet_combustion_chamber_temperature` | Combustion Chamber Temperature | °C | Flame / combustion chamber temperature |
-| `sensor.open_firenet_board_temperature` | Mainboard Temperature | °C | Stove motherboard temperature |
+| `sensor.open_firenet_board_temperature` | Board Temperature | °C | Stove mainboard temperature |
 | `sensor.open_firenet_pellets_consumed` | Pellets Consumed | kg | Total cumulative pellets burned |
 | `sensor.open_firenet_pellet_operating_hours` | Pellet Operating Hours | h | Total runtime in pellet mode |
+| `sensor.open_firenet_split_log_operating_time` | Split Log Operating Time | h | Total runtime in split log mode *(stoves that burn split logs; created when the stove reports a value above 0)* |
 | `sensor.open_firenet_service_countdown` | Service Countdown | kg | Remaining kg before scheduled maintenance |
 | `sensor.open_firenet_ignitions` | Ignitions | — | Ignitions in the stove's life, as in its Info menu (diagnostic) |
 | `sensor.open_firenet_on_off_cycles` | On/Off Cycles | — | On / off cycles of the stove, as in its Info menu (diagnostic) |
 | `sensor.open_firenet_flue_draft_fan_speed` | Flue Draft Fan Speed | RPM | Exhaust draft fan speed |
 | `sensor.open_firenet_pellet_auger_speed` | Pellet Auger Speed | RPM | Auger feeder motor speed |
+| `sensor.open_firenet_insertion_motor` | Insertion Motor | ‰ | Insertion motor, as the stove's display shows it *(stoves that report it)* |
+| `sensor.open_firenet_insertion_motor_current` | Insertion Motor Current | — | Current of the insertion motor, without a unit as on the stove's display *(stoves that report it)* |
+| `sensor.open_firenet_error_code` | Error Code | — | Error code reported by the stove (diagnostic) |
+| `sensor.open_firenet_error_sub_code` | Error Sub-code | — | Error sub-code reported by the stove (diagnostic) |
+| `sensor.open_firenet_warning_code` | Warning Code | — | Active warning reported by the stove (diagnostic, when the bridge reports it) |
 | `sensor.open_firenet_stove_state` | Stove State | — | State of the stove, shown in your language. Its value is a key to use in automations: `off`, `standby`, `ignition`, `flame_start`, `heating`, `cleaning`, `burn_off`, `splitlog`, `splitlog_check`, `splitlog_refuel`, `splitlog_no_refuel`, `unknown` |
 | `sensor.open_firenet_actual_heating_power` | Actual Heating Power | % | Power the stove really runs at; in comfort mode the stove sets it itself *(bridge firmware 4.2.0 or later)* |
 | `sensor.open_firenet_air_flaps` / `_air_flaps_target` | Air Flaps / Air Flaps Target | % | Position of the air flaps and the position asked for *(stoves that report them)* |
@@ -159,8 +170,12 @@ The **Install** button downloads the release, checks its signature and checksum,
 
 Open Firenet automatically identifies the stove model via mainboard query and displays the commercial model in Home Assistant device information:
 
-- **MultiAir supported models**: DOMO (13), PARO (17), PRIMO MULTIAIR (29), DOMO BACK (23), SUMO MULTIAIR (25), ROCO MULTIAIR (4)
-- **Natural convection models**: INDUO (1), TOPO (2), ROCO (3), ROCO RAO (5), KAPO (6), MIRO (7), COMO (8), REVO (9), INTERNO (10), FILO (11), SUMO (12), CORSO (14), INDUO II (15), REVIVO (16), LIVO (18), COMO II (19), REVO II (20), COSMO (21), SONO (22), PK E (24), CONNECT (26)
+- **RIKA, sold with MultiAir**: ROCO MULTIAIR (4), DOMO (13), PARO (17), SONO (22), DOMO BACK (23), SUMO MULTIAIR (25), CONNECT (26), PRIMO MULTIAIR (29)
+- **RIKA, without MultiAir**: INDUO (1), TOPO (2), ROCO (3), ROCO RAO (5), KAPO (6), MIRO (7), COMO (8), REVO (9), INTERNO (10), FILO (11), SUMO (12), CORSO (14), INDUO II (15), REVIVO (16), LIVO (18), COMO II (19), REVO II (20), COSMO (21), PK E (24)
+- **ANIMO, MultiAir as an option**: AVITO (1), PURE (5), ADUO (6)
+- **ANIMO, without MultiAir**: AVITO SLIM (2), AVITO RAO (3), ADEVO (4), AMITO (7), ARONDO (8), ADUO 2 (9)
+
+ANIMO numbers its models on its own; the ANIMO model names come from the bridge (bridge firmware 5.1 or later).
 
 ---
 
