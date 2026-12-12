@@ -41,6 +41,7 @@ def _cleanup_orphaned_entities(hass: HomeAssistant, entry: ConfigEntry, multiair
     """
     valid_unique_ids = {
         f"{entry.entry_id}_climate",
+        f"{entry.entry_id}_switch_power",
         f"{entry.entry_id}_switch_heating_schedule",
         f"{entry.entry_id}_switch_frost_protection",
         f"{entry.entry_id}_switch_eco_mode",
@@ -49,6 +50,7 @@ def _cleanup_orphaned_entities(hass: HomeAssistant, entry: ConfigEntry, multiair
         f"{entry.entry_id}_number_frost_protection_temperature",
         f"{entry.entry_id}_number_bake_target_temperature",
         f"{entry.entry_id}_number_room_temperature_offset",
+        f"{entry.entry_id}_number_thermostat_power_level",
         *(f"{entry.entry_id}_{desc.key}" for desc in BINARY_SENSOR_TYPES),
         *(f"{entry.entry_id}_sensor_{desc.key}" for desc in SENSOR_TYPES),
         # The heating schedule: its pending indicator, its buttons and its 28 times. They were missing here, so each

@@ -89,6 +89,7 @@ COMMAND_TO_STATE_KEY = {
     "room_temperature_offset": "room_temperature_offset",
     "bakeTarget": "bake_target_temperature",
     "ecoMode": "eco_mode",
+    "thermostat_power_level": "thermostat_power_level",
 }
 
 

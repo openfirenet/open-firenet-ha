@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.22.0 (2026-12-10)
+
+### New
+- "Thermostat Power Level" setting (1 to 4), one of the stove's thermostat settings, for stoves on firmware 2.25, 2.28 and 2.29. It needs a bridge on firmware later than 5.3.0 and appears only when the bridge sends it. (#175 of the firmware repository)
+- "Ignitions" and "On/Off Cycles" diagnostic sensors: the stove's lifetime counters, as in its Info menu. (#179 of the firmware repository)
+
+## v2.21.0 (2026-12-02)
+
+### New
+- "External Request" diagnostic sensor: the stove's external request input, the contact a room thermostat or an interlock is wired to. (#163 of the firmware repository)
+
+## v2.20.0 (2026-11-16)
+
+### New
+- A **Power** switch turns the stove on or off, as the thermostat does, so that custom cards and automations can use it directly. By @openfirenet, suggested by @LarrxX. (#81)
+- A **Target Temperature** sensor gives the target room temperature of the comfort mode, so that it can be graphed with the room temperature. By @openfirenet, suggested by @LarrxX. (#81)
+
 ## v2.19.1 (2026-11-15)
 
 ### Fixes

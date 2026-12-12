@@ -78,6 +78,9 @@
       "problem": {
         "name": "Stove Error"
       },
+      "external_request": {
+        "name": "External Request"
+      },
       "hopper_lid": {
         "name": "Pellet Hopper Lid"
       },
@@ -100,6 +103,9 @@
       }
     },
     "switch": {
+      "power": {
+        "name": "Power"
+      },
       "heating_schedule": {
         "name": "Heating Schedule"
       },
@@ -131,11 +137,17 @@
       },
       "multiair_2_area": {
         "name": "MultiAir 2 Convection Trim"
+      },
+      "thermostat_power_level": {
+        "name": "Thermostat Power Level"
       }
     },
     "sensor": {
       "room_temperature": {
         "name": "Room Temperature"
+      },
+      "target_temperature": {
+        "name": "Target Temperature"
       },
       "combustion_temperature": {
         "name": "Combustion Chamber Temperature"
@@ -210,6 +222,12 @@
       },
       "warning_code": {
         "name": "Warning Code"
+      },
+      "ignition_count": {
+        "name": "Ignitions"
+      },
+      "on_off_cycles": {
+        "name": "On/Off Cycles"
       }
     },
     "time": {

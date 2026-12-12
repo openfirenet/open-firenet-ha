@@ -12,6 +12,7 @@ from homeassistant.components.number import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -177,6 +178,22 @@ MULTIAIR_NUMBER_TYPES: tuple[OpenFirenetNumberDescription, ...] = (
     ),
 )
 
+# The stove's thermostat power level, 1 to 4: one of its room thermostat settings (with the room offset), read and set on
+# firmware 2.25, 2.28 and 2.29 by a bridge after 5.3.0. Its effect on the regulation is not known. Created only when the
+# bridge sends it.
+THERMOSTAT_POWER_LEVEL_TYPE = OpenFirenetNumberDescription(
+    key="thermostat_power_level",
+    name="Thermostat Power Level",
+    native_min_value=1,
+    native_max_value=4,
+    native_step=1,
+    mode=NumberMode.SLIDER,
+    entity_category=EntityCategory.CONFIG,
+    icon="mdi:gauge",
+    value_fn=lambda data: data.get("controls", {}).get("thermostat_power_level"),
+    set_fn=lambda coord, val: coord.async_set_controls(thermostat_power_level=int(val)),
+)
+
 BAKE_NUMBER_TYPE = OpenFirenetNumberDescription(
     key="bake_target_temperature",
     name="Bake Target Temperature",
@@ -221,6 +238,9 @@ async def async_setup_entry(
 
     if is_bake_supported(coordinator.data):
         entities.append(OpenFirenetNumber(coordinator, entry, BAKE_NUMBER_TYPE))
+
+    if THERMOSTAT_POWER_LEVEL_TYPE.value_fn(coordinator.data) is not None:
+        entities.append(OpenFirenetNumber(coordinator, entry, THERMOSTAT_POWER_LEVEL_TYPE))
 
     async_add_entities(entities)
 

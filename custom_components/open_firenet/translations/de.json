@@ -78,6 +78,9 @@
       "problem": {
         "name": "Ofenfehler"
       },
+      "external_request": {
+        "name": "Externe Anforderung"
+      },
       "hopper_lid": {
         "name": "Pelletbehälter-Deckel"
       },
@@ -100,6 +103,9 @@
       }
     },
     "switch": {
+      "power": {
+        "name": "Betrieb"
+      },
       "heating_schedule": {
         "name": "Heizzeiten"
       },
@@ -131,11 +137,17 @@
       },
       "multiair_2_area": {
         "name": "MultiAir 2 Konvektionsabgleich"
+      },
+      "thermostat_power_level": {
+        "name": "Thermostat: Leistungsstufe"
       }
     },
     "sensor": {
       "room_temperature": {
         "name": "Raumtemperatur"
+      },
+      "target_temperature": {
+        "name": "Solltemperatur"
       },
       "combustion_temperature": {
         "name": "Brennraumtemperatur"
@@ -210,6 +222,12 @@
       },
       "warning_code": {
         "name": "Warncode"
+      },
+      "ignition_count": {
+        "name": "Zündungen"
+      },
+      "on_off_cycles": {
+        "name": "Ein/Aus-Zyklen"
       }
     },
     "time": {

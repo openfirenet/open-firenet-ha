@@ -78,6 +78,9 @@
       "problem": {
         "name": "Errore della stufa"
       },
+      "external_request": {
+        "name": "Richiesta esterna"
+      },
       "hopper_lid": {
         "name": "Coperchio del serbatoio pellet"
       },
@@ -100,6 +103,9 @@
       }
     },
     "switch": {
+      "power": {
+        "name": "Accensione"
+      },
       "heating_schedule": {
         "name": "Programmazione del riscaldamento"
       },
@@ -131,11 +137,17 @@
       },
       "multiair_2_area": {
         "name": "Regolazione della convezione MultiAir 2"
+      },
+      "thermostat_power_level": {
+        "name": "Termostato: livello di potenza"
       }
     },
     "sensor": {
       "room_temperature": {
         "name": "Temperatura ambiente"
+      },
+      "target_temperature": {
+        "name": "Temperatura impostata"
       },
       "combustion_temperature": {
         "name": "Temperatura della camera di combustione"
@@ -210,6 +222,12 @@
       },
       "warning_code": {
         "name": "Codice di avviso"
+      },
+      "ignition_count": {
+        "name": "Accensioni"
+      },
+      "on_off_cycles": {
+        "name": "Cicli acceso/spento"
       }
     },
     "time": {

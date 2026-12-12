@@ -91,6 +91,18 @@ SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=room_temperature,
     ),
+    # The target of the comfort mode, as the thermostat shows it; a sensor so that it can be graphed (issue #81).
+    OpenFirenetSensorEntityDescription(
+        key="target_temperature",
+        name="Target Temperature",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: (
+            float(data["controls"]["target_temperature"])
+            if data.get("controls", {}).get("target_temperature") is not None else None
+        ),
+    ),
     OpenFirenetSensorEntityDescription(
         key="combustion_temperature",
         name="Combustion Chamber Temperature",
@@ -207,6 +219,32 @@ SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         optional=True,
         value_fn=lambda data: data.get("raw_sensors", {}).get("insertionCurrent"),
+    ),
+    # Lifetime counters of the stove's Info menu. A bridge after 5.3.0 names them in "sensors"; an older one gives them
+    # in its raw values only.
+    OpenFirenetSensorEntityDescription(
+        key="ignition_count",
+        name="Ignitions",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        optional=True,
+        value_fn=lambda data: (
+            data.get("sensors", {}).get("ignition_count")
+            if data.get("sensors", {}).get("ignition_count") is not None
+            else data.get("raw_sensors", {}).get("ignitionCount")
+        ),
+    ),
+    OpenFirenetSensorEntityDescription(
+        key="on_off_cycles",
+        name="On/Off Cycles",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        optional=True,
+        value_fn=lambda data: (
+            data.get("sensors", {}).get("on_off_cycles")
+            if data.get("sensors", {}).get("on_off_cycles") is not None
+            else data.get("raw_sensors", {}).get("onOffCycles")
+        ),
     ),
     OpenFirenetSensorEntityDescription(
         key="error_code",

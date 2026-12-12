@@ -78,6 +78,9 @@
       "problem": {
         "name": "Error estufa"
       },
+      "external_request": {
+        "name": "Solicitud externa"
+      },
       "hopper_lid": {
         "name": "Tapa del depósito"
       },
@@ -100,6 +103,9 @@
       }
     },
     "switch": {
+      "power": {
+        "name": "Encendido"
+      },
       "heating_schedule": {
         "name": "Programación de calefacción"
       },
@@ -131,11 +137,17 @@
       },
       "multiair_2_area": {
         "name": "Corrección convección MultiAir 2"
+      },
+      "thermostat_power_level": {
+        "name": "Termostato: nivel de potencia"
       }
     },
     "sensor": {
       "room_temperature": {
         "name": "Temperatura ambiente"
+      },
+      "target_temperature": {
+        "name": "Temperatura objetivo"
       },
       "combustion_temperature": {
         "name": "Temperatura cámara de combustión"
@@ -210,6 +222,12 @@
       },
       "warning_code": {
         "name": "Código de advertencia"
+      },
+      "ignition_count": {
+        "name": "Encendidos"
+      },
+      "on_off_cycles": {
+        "name": "Ciclos encendido/apagado"
       }
     },
     "time": {
