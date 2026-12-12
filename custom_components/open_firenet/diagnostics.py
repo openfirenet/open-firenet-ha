@@ -34,5 +34,6 @@ async def async_get_config_entry_diagnostics(
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
             "data": _sanitize(coordinator.data),
+            "extensions_schema": _sanitize(coordinator.extensions_schema),
         },
     }

@@ -25,6 +25,14 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, get_model_name
 from .coordinator import OpenFirenetCoordinator
+from .extensions import OpenFirenetExtensionEntity, register_extension_platform
+
+_EXTENSION_DEVICE_CLASSES: dict[str, SensorDeviceClass] = {
+    "distance": SensorDeviceClass.DISTANCE,
+    "mass": SensorDeviceClass.WEIGHT,
+    "temperature": SensorDeviceClass.TEMPERATURE,
+    "humidity": SensorDeviceClass.HUMIDITY,
+}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -291,6 +299,34 @@ async def async_setup_entry(
         return registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None
 
     async_add_entities([OpenFirenetSensor(coordinator, entry, description) for description in SENSOR_TYPES if _offered(description)])
+    register_extension_platform(
+        coordinator,
+        entry,
+        async_add_entities,
+        binary=False,
+        factory=lambda ext_s, val_s: OpenFirenetExtensionSensor(coordinator, entry, ext_s, val_s),
+    )
+
+
+class OpenFirenetExtensionSensor(OpenFirenetExtensionEntity, SensorEntity):
+    """Numeric sensor backed by a bridge extension value."""
+
+    def __init__(
+        self,
+        coordinator: OpenFirenetCoordinator,
+        entry: ConfigEntry,
+        ext_schema: dict[str, Any],
+        val_schema: dict[str, Any],
+    ) -> None:
+        super().__init__(coordinator, entry, ext_schema, val_schema)
+        self._attr_unique_id = f"{entry.entry_id}_ext_{self._ext_id}_{self._val_key}"
+        self._attr_device_class = _EXTENSION_DEVICE_CLASSES.get(val_schema.get("kind", ""))
+        self._attr_native_unit_of_measurement = val_schema.get("unit") or None
+        self._attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self) -> Any:
+        return self._raw_value()
 
 
 class OpenFirenetSensor(CoordinatorEntity[OpenFirenetCoordinator], SensorEntity):

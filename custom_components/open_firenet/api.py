@@ -17,7 +17,7 @@ from typing import Any
 
 import aiohttp
 
-from .const import API_CONTROLS, API_SCHEDULE, API_STATE
+from .const import API_CONTROLS, API_EXTENSIONS, API_SCHEDULE, API_STATE
 
 
 class BridgeRefusedName(Exception):
@@ -101,6 +101,14 @@ class OpenFirenetClient:
             # A bridge up to firmware 4.1.0 can put a byte that is not valid UTF-8 in its state: with a stove on
             # firmware 2.28 it "decoded" the plain Wi-Fi name the stove returned (issue #38). Such a byte must not
             # make the whole state unreadable: it is replaced by U+FFFD.
+            return json.loads((await resp.read()).decode("utf-8", errors="replace"))
+
+    async def fetch_extensions(self) -> dict[str, Any] | None:
+        """GET /api/extensions schema, or None when the bridge firmware predates extensions (404)."""
+        async with self._get_session().get(f"{self._base}{API_EXTENSIONS}") as resp:
+            if resp.status == 404:
+                return None
+            await _raise_for_refusal(resp)
             return json.loads((await resp.read()).decode("utf-8", errors="replace"))
 
     async def _post(self, path: str, payload: dict[str, Any]) -> None:

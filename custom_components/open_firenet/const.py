@@ -16,6 +16,7 @@ CONF_OTA_PASSWORD = "ota_password"
 API_STATE = "/api/state"
 API_CONTROLS = "/api/controls"
 API_SCHEDULE = "/api/schedule"
+API_EXTENSIONS = "/api/extensions"
 
 OPERATING_MODES = {
     0: "manual",
