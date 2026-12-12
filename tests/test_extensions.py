@@ -253,3 +253,59 @@ async def test_new_extension_added_on_later_refresh(hass, bridge):
     assert temp.state == "22.5"
     assert temp.attributes.get("unit_of_measurement") == "°C"
     assert temp.attributes.get("device_class") == "temperature"
+
+
+async def test_extensions_error_503_or_403_does_not_fail_update(hass, bridge):
+    bridge.extensions_error = (503, {"ok": False, "error": "stove_not_ready", "message": "not ready"})
+    entry = await _setup(hass, bridge)
+
+    assert hass.states.get(_entity_id(hass, entry, "sensor", "sensor_room_temperature")).state == "20.0"
+    assert _entity_id(hass, entry, "sensor", "ext_pellet_level_distance_cm") is None
+
+    # 403 refused host on /api/extensions also does not fail the normal /api/state update.
+    bridge.extensions_error = (403, {"ok": False, "refused": "host", "host": "bad", "ip": "1.2.3.4"})
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert hass.states.get(_entity_id(hass, entry, "sensor", "sensor_room_temperature")).state == "20.0"
+    assert _entity_id(hass, entry, "sensor", "ext_pellet_level_distance_cm") is None
+
+
+async def test_unknown_extension_does_not_loop_schema_fetches(hass, bridge):
+    bridge.extensions = PELLET_SCHEMA
+    bridge.state["extensions"] = {
+        "pellet_level": {
+            "enabled": True,
+            "running": True,
+            "healthy": True,
+            "fault": False,
+            "status": "ok",
+            "values": {"distance_cm": 40.0, "level_percent": 45.0, "remaining_kg": 18.0, "low": False},
+        }
+    }
+    entry = await _setup(hass, bridge)
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    assert bridge.extensions_gets == 1
+
+    # Unknown extension "ghost" with key "x" appears -> exactly one schema fetch.
+    bridge.state["extensions"]["ghost"] = {
+        "enabled": True,
+        "running": True,
+        "healthy": True,
+        "fault": False,
+        "status": "ok",
+        "values": {"x": 1},
+    }
+    await coordinator.async_refresh()
+    await coordinator.async_refresh()
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert bridge.extensions_gets == 2
+
+    # A new unknown key "y" appears on "ghost" -> triggers exactly one more fetch.
+    bridge.state["extensions"]["ghost"]["values"]["y"] = 2
+    await coordinator.async_refresh()
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert bridge.extensions_gets == 3
