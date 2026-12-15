@@ -32,6 +32,8 @@ class OpenFirenetSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
     # Only create the entity when the bridge reports a value for it (e.g. air flaps, which not every stove has).
     optional: bool = False
+    # Extra state attributes, if any.
+    attrs_fn: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None
 
 
 # Without a RIKA room sensor the stove reports its "no sensor" constant (raw 1024 -> 102.4 degC). Newer bridge
@@ -74,6 +76,89 @@ def _stove_state(data: dict[str, Any]) -> str | None:
     if state is None:
         return None
     return state if state in STOVE_STATES else "unknown"
+
+
+# The stove's error code is a set of bits, one per fault (issue #88). Each table lists them from the highest bit down,
+# the order in which the stove itself names them; the sensor shows the first one set and lists all of them in an
+# attribute. Home Assistant translates the keys, so the text does not depend on the language of the bridge.
+# Firmware 2.26 and later (read in the 2.27 code, same bits in the 2.28; on a stove only bit 0x1 was seen so far).
+STOVE_ERRORS: tuple[tuple[int, str], ...] = (
+    (0x40000, "display_communication"),
+    (0x20000, "overheated"),
+    (0x10000, "not_in_position"),
+    (0x8000, "flue_fan"),
+    (0x4000, "low_pressure"),
+    (0x2000, "pressure_sensor"),
+    (0x1000, "air_flaps"),
+    (0x800, "insertion_motor"),
+    (0x400, "discharge_motor"),
+    (0x200, "flaps"),
+    (0x100, "flame_sensor"),
+    (0x80, "grate"),
+    (0x40, "lid_or_door_open"),
+    (0x20, "door_open"),
+    (0x10, "lid_open"),
+    (0x8, "not_ignited"),
+    (0x4, "combustion_sensor"),
+    (0x2, "room_sensor"),
+    (0x1, "no_pellets"),
+)
+# Firmware 2.25 and older (the bridge reports `numeric_link`): another layout, the same as on the bridge's own page.
+STOVE_ERRORS_225: tuple[tuple[int, str], ...] = (
+    (0x100000, "display_communication"),
+    (0x40000, "not_in_position"),
+    (0x20000, "air_flaps_communication"),
+    (0x10000, "insertion_motor_communication"),
+    (0x8000, "discharge_motor_communication"),
+    (0x4000, "overheated"),
+    (0x2000, "low_pressure"),
+    (0x1000, "flue_fan"),
+    (0x800, "flaps"),
+    (0x400, "air_flaps"),
+    (0x200, "insertion_motor_blocked"),
+    (0x100, "discharge_motor_blocked"),
+    (0x80, "insertion_motor"),
+    (0x40, "discharge_motor"),
+    (0x20, "flame_sensor"),
+    (0x10, "grate"),
+    (0x8, "not_ignited"),
+    (0x4, "door_open"),
+    (0x2, "lid_open"),
+    (0x1, "no_pellets"),
+)
+STOVE_ERROR_STATES = ["none", *dict.fromkeys(key for _, key in STOVE_ERRORS + STOVE_ERRORS_225), "other"]
+
+
+def stove_errors(data: dict[str, Any]) -> list[str] | None:
+    """The keys of the errors the stove reports, highest bit first; "other" for bits no table names."""
+    code = data.get("stove", {}).get("error_code")
+    if code is None:
+        return None
+    numeric_link = data.get("numeric_link")
+    if numeric_link is None:
+        # A bridge older than 5.4.0 does not say which layout the stove uses: only the bit both share is named.
+        table: tuple[tuple[int, str], ...] = ((0x1, "no_pellets"),)
+    else:
+        table = STOVE_ERRORS_225 if numeric_link else STOVE_ERRORS
+    keys = [key for bit, key in table if code & bit]
+    known = sum(bit for bit, _ in table)
+    if code & ~known:
+        keys.append("other")
+    return keys
+
+
+def _stove_error(data: dict[str, Any]) -> str | None:
+    keys = stove_errors(data)
+    if keys is None:
+        return None
+    return keys[0] if keys else "none"
+
+
+def _stove_error_attributes(data: dict[str, Any]) -> dict[str, Any] | None:
+    keys = stove_errors(data)
+    if keys is None:
+        return None
+    return {"errors": keys, "error_code": data["stove"]["error_code"]}
 
 
 SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
@@ -230,6 +315,14 @@ SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
         ),
     ),
     OpenFirenetSensorEntityDescription(
+        key="stove_error",
+        name="Error Message",
+        device_class=SensorDeviceClass.ENUM,
+        options=STOVE_ERROR_STATES,
+        value_fn=_stove_error,
+        attrs_fn=_stove_error_attributes,
+    ),
+    OpenFirenetSensorEntityDescription(
         key="error_code",
         name="Error Code",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -326,3 +419,9 @@ class OpenFirenetSensor(CoordinatorEntity[OpenFirenetCoordinator], SensorEntity)
     @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.attrs_fn is None:
+            return None
+        return self.entity_description.attrs_fn(self.coordinator.data)

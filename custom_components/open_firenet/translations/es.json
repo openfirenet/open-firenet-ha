@@ -208,6 +208,37 @@
       "insertion_motor_current": {
         "name": "Corriente del motor de inserción"
       },
+      "stove_error": {
+        "name": "Mensaje de error",
+        "state": {
+          "none": "Sin error",
+          "display_communication": "Sin comunicación con la pantalla táctil",
+          "overheated": "Estufa sobrecalentada (limitador de seguridad)",
+          "not_in_position": "Estufa fuera de posición",
+          "flue_fan": "Ventilador de humos defectuoso",
+          "low_pressure": "Depresión insuficiente",
+          "pressure_sensor": "Sensor de presión defectuoso",
+          "air_flaps": "Aletas de aire defectuosas",
+          "insertion_motor": "Motor de inserción defectuoso",
+          "discharge_motor": "Motor del sinfín defectuoso",
+          "flaps": "Fallo de la compuerta antirretorno de llama o de la compuerta de humos",
+          "flame_sensor": "Sensor de llama defectuoso",
+          "grate": "Parrilla defectuosa",
+          "lid_or_door_open": "Tapa del depósito o puerta abierta",
+          "door_open": "Puerta abierta",
+          "lid_open": "Tapa del depósito de pellets abierta",
+          "not_ignited": "No se ha encendido",
+          "combustion_sensor": "Sensor de la cámara de combustión defectuoso",
+          "room_sensor": "Fallo del sensor de ambiente",
+          "no_pellets": "Depósito de pellets vacío",
+          "air_flaps_communication": "Sin comunicación con las aletas de aire",
+          "insertion_motor_communication": "Sin comunicación con el motor de inserción",
+          "discharge_motor_communication": "Sin comunicación con el motor del sinfín",
+          "insertion_motor_blocked": "Motor de inserción bloqueado",
+          "discharge_motor_blocked": "Motor del sinfín bloqueado",
+          "other": "Otro error"
+        }
+      },
       "error_code": {
         "name": "Código de error"
       },
