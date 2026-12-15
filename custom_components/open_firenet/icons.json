@@ -143,6 +143,12 @@
       "insertion_motor_current": {
         "default": "mdi:current-ac"
       },
+      "stove_error": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
+      },
       "stove_state": {
         "default": "mdi:heating-coil"
       },
