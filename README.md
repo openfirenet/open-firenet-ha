@@ -161,6 +161,7 @@ If you also enable MQTT discovery on the bridge, the bridge publishes the same e
 | `sensor.open_firenet_pellet_auger_speed` | Pellet Auger Speed | RPM | Auger feeder motor speed |
 | `sensor.open_firenet_insertion_motor` | Insertion Motor | ‰ | Insertion motor, as the stove's display shows it *(stoves that report it)* |
 | `sensor.open_firenet_insertion_motor_current` | Insertion Motor Current | — | Current of the insertion motor, without a unit as on the stove's display *(stoves that report it)* |
+| `sensor.open_firenet_error_message` | Error Message | — | The stove's error, shown in your language, for example "Pellet tank empty". Its value is a key to use in automations: `none` without an error, `no_pellets`, `lid_open`, `door_open`, `not_ignited`, `other` for an error the integration does not know, and so on. When the stove reports several errors at once, the value is the first one and the `errors` attribute lists them all |
 | `sensor.open_firenet_error_code` | Error Code | — | Error code reported by the stove (diagnostic) |
 | `sensor.open_firenet_error_sub_code` | Error Sub-code | — | Error sub-code reported by the stove (diagnostic) |
 | `sensor.open_firenet_warning_code` | Warning Code | — | Active warning reported by the stove (diagnostic, when the bridge reports it) |
