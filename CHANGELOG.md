@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.22.2 (2026-12-16)
+
+### Fixes
+- The pellet hopper fill and low-level entities now read the HC-SR04 extension data from current Open Firenet bridge firmware. Older bridge firmware that reports hopper data under `sensors` remains supported.
+
 ## v2.22.1 (2026-12-16)
 
 ### New

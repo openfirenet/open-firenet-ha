@@ -43,6 +43,27 @@ def _to_snake(key: str) -> str:
     return _STATE_KEY_ALIASES.get(key) or _CAMEL_BOUNDARY.sub("_", key).lower()
 
 
+def _normalize_hopper(state: dict) -> dict:
+    """Expose HC-SR04 extension readings through the existing hopper sensor keys."""
+    hopper = state.get("extensions", {}).get("hcsr04")
+    if hopper is None:
+        return state
+
+    enabled = hopper.get("enabled") is True
+    values = hopper.get("values", {}) if enabled and hopper.get("running") is True else {}
+    low_level = values.get("low_level")
+    return {
+        **state,
+        "sensors": {
+            **state.get("sensors", {}),
+            "hopper_enabled": enabled,
+            "hopper_fill_percent": values.get("fill_percent"),
+            "hopper_valid": isinstance(low_level, bool),
+            "hopper_low_level": low_level,
+        },
+    }
+
+
 class OpenFirenetCoordinator(DataUpdateCoordinator):
     def __init__(self, hass: HomeAssistant, host: str, scan_interval: int) -> None:
         self.host = host
@@ -59,7 +80,7 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self) -> dict:
         try:
             async with asyncio.timeout(10):
-                return await self._client.fetch_state()
+                return _normalize_hopper(await self._client.fetch_state())
         except BridgeRefusedName as err:
             raise UpdateFailed(
                 f"The bridge does not answer under the name {err.host or self.host}. Open its page by its IP address"
