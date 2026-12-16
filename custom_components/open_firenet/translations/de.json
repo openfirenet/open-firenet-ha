@@ -214,6 +214,37 @@
       "insertion_motor_current": {
         "name": "Einschubmotor Strom"
       },
+      "stove_error": {
+        "name": "Fehlermeldung",
+        "state": {
+          "none": "Kein Fehler",
+          "display_communication": "Keine Kommunikation mit dem Touch-Display",
+          "overheated": "Ofen überhitzt (Sicherheitsbegrenzer)",
+          "not_in_position": "Ofen nicht in Position",
+          "flue_fan": "Rauchsauger defekt",
+          "low_pressure": "Zu wenig Unterdruck",
+          "pressure_sensor": "Drucksensor defekt",
+          "air_flaps": "Luftklappen defekt",
+          "insertion_motor": "Einschubmotor defekt",
+          "discharge_motor": "Schneckenmotor defekt",
+          "flaps": "Störung Rückbrandklappe oder Rauchgasklappe",
+          "flame_sensor": "Flammfühler defekt",
+          "grate": "Rost defekt",
+          "lid_or_door_open": "Pelletbehälter-Deckel oder Tür offen",
+          "door_open": "Tür offen",
+          "lid_open": "Pelletbehälter-Deckel offen",
+          "not_ignited": "Nicht gezündet",
+          "combustion_sensor": "Brennraumfühler defekt",
+          "room_sensor": "Störung Raumfühler",
+          "no_pellets": "Pelletbehälter leer",
+          "air_flaps_communication": "Keine Kommunikation mit den Luftklappen",
+          "insertion_motor_communication": "Keine Kommunikation mit dem Einschubmotor",
+          "discharge_motor_communication": "Keine Kommunikation mit dem Schneckenmotor",
+          "insertion_motor_blocked": "Einschubmotor blockiert",
+          "discharge_motor_blocked": "Schneckenmotor blockiert",
+          "other": "Anderer Fehler"
+        }
+      },
       "error_code": {
         "name": "Fehlercode"
       },

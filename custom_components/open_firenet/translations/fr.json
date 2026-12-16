@@ -214,6 +214,37 @@
       "insertion_motor_current": {
         "name": "Courant du moteur d'insertion"
       },
+      "stove_error": {
+        "name": "Message d'erreur",
+        "state": {
+          "none": "Aucune erreur",
+          "display_communication": "Pas de communication avec l'écran tactile",
+          "overheated": "Poêle en surchauffe (limiteur de sécurité)",
+          "not_in_position": "Poêle pas en position",
+          "flue_fan": "Ventilateur de fumées défectueux",
+          "low_pressure": "Dépression insuffisante",
+          "pressure_sensor": "Capteur de pression défectueux",
+          "air_flaps": "Volets d'air défectueux",
+          "insertion_motor": "Moteur d'insertion défectueux",
+          "discharge_motor": "Moteur de la vis défectueux",
+          "flaps": "Défaut du clapet anti-retour de flamme ou du clapet des fumées",
+          "flame_sensor": "Sonde de flamme défectueuse",
+          "grate": "Grille défectueuse",
+          "lid_or_door_open": "Trappe du réservoir ou porte ouverte",
+          "door_open": "Porte ouverte",
+          "lid_open": "Trappe du réservoir ouverte",
+          "not_ignited": "Pas d'allumage",
+          "combustion_sensor": "Sonde de la chambre de combustion défectueuse",
+          "room_sensor": "Défaut de la sonde d'ambiance",
+          "no_pellets": "Réservoir de pellets vide",
+          "air_flaps_communication": "Pas de communication avec les volets d'air",
+          "insertion_motor_communication": "Pas de communication avec le moteur d'insertion",
+          "discharge_motor_communication": "Pas de communication avec le moteur de la vis",
+          "insertion_motor_blocked": "Moteur d'insertion bloqué",
+          "discharge_motor_blocked": "Moteur de la vis bloqué",
+          "other": "Autre erreur"
+        }
+      },
       "error_code": {
         "name": "Code d'erreur"
       },

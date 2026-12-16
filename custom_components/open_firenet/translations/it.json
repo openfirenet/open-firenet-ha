@@ -214,6 +214,37 @@
       "insertion_motor_current": {
         "name": "Corrente del motore di inserimento"
       },
+      "stove_error": {
+        "name": "Messaggio di errore",
+        "state": {
+          "none": "Nessun errore",
+          "display_communication": "Nessuna comunicazione con il display touch",
+          "overheated": "Stufa surriscaldata (limitatore di sicurezza)",
+          "not_in_position": "Stufa non in posizione",
+          "flue_fan": "Estrattore fumi difettoso",
+          "low_pressure": "Depressione insufficiente",
+          "pressure_sensor": "Sensore di pressione difettoso",
+          "air_flaps": "Serrande dell'aria difettose",
+          "insertion_motor": "Motore di inserimento difettoso",
+          "discharge_motor": "Motore della coclea difettoso",
+          "flaps": "Guasto della serranda antiritorno di fiamma o della serranda fumi",
+          "flame_sensor": "Sensore di fiamma difettoso",
+          "grate": "Griglia difettosa",
+          "lid_or_door_open": "Coperchio del serbatoio o porta aperti",
+          "door_open": "Porta aperta",
+          "lid_open": "Coperchio del serbatoio aperto",
+          "not_ignited": "Mancata accensione",
+          "combustion_sensor": "Sensore della camera di combustione difettoso",
+          "room_sensor": "Guasto del sensore ambiente",
+          "no_pellets": "Serbatoio pellet vuoto",
+          "air_flaps_communication": "Nessuna comunicazione con le serrande dell'aria",
+          "insertion_motor_communication": "Nessuna comunicazione con il motore di inserimento",
+          "discharge_motor_communication": "Nessuna comunicazione con il motore della coclea",
+          "insertion_motor_blocked": "Motore di inserimento bloccato",
+          "discharge_motor_blocked": "Motore della coclea bloccato",
+          "other": "Altro errore"
+        }
+      },
       "error_code": {
         "name": "Codice di errore"
       },

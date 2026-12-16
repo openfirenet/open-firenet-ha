@@ -214,6 +214,37 @@
       "insertion_motor_current": {
         "name": "Insertion Motor Current"
       },
+      "stove_error": {
+        "name": "Error Message",
+        "state": {
+          "none": "No error",
+          "display_communication": "No communication with the touch display",
+          "overheated": "Stove overheated (safety limiter)",
+          "not_in_position": "Stove not in position",
+          "flue_fan": "Flue fan defect",
+          "low_pressure": "Not enough low pressure",
+          "pressure_sensor": "Pressure sensor defect",
+          "air_flaps": "Air flaps defect",
+          "insertion_motor": "Insertion motor defect",
+          "discharge_motor": "Auger motor defect",
+          "flaps": "Burn-back or flue gas flap fault",
+          "flame_sensor": "Flame sensor defect",
+          "grate": "Grate defect",
+          "lid_or_door_open": "Pellet lid or door open",
+          "door_open": "Door open",
+          "lid_open": "Pellet lid open",
+          "not_ignited": "Not ignited",
+          "combustion_sensor": "Combustion chamber sensor defect",
+          "room_sensor": "Room sensor fault",
+          "no_pellets": "Pellet tank empty",
+          "air_flaps_communication": "No communication with the air flaps",
+          "insertion_motor_communication": "No communication with the insertion motor",
+          "discharge_motor_communication": "No communication with the auger motor",
+          "insertion_motor_blocked": "Insertion motor blocked",
+          "discharge_motor_blocked": "Auger motor blocked",
+          "other": "Other error"
+        }
+      },
       "error_code": {
         "name": "Error Code"
       },
