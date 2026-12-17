@@ -84,6 +84,9 @@
       "hopper_lid": {
         "name": "Pelletbehälter-Deckel"
       },
+      "hopper_low_level": {
+        "name": "Niedriger Pelletstand"
+      },
       "schedule_pending": {
         "name": "Heizzeiten-Änderungen ausstehend"
       },
@@ -201,6 +204,9 @@
       },
       "air_flaps_target_percent": {
         "name": "Luftklappen Sollwert"
+      },
+      "hopper_fill_percent": {
+        "name": "Füllstand des Pelletbehälters"
       },
       "insertion_motor": {
         "name": "Einschubmotor"

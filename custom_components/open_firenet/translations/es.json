@@ -84,6 +84,9 @@
       "hopper_lid": {
         "name": "Tapa del depósito"
       },
+      "hopper_low_level": {
+        "name": "Nivel bajo de pellets"
+      },
       "schedule_pending": {
         "name": "Cambios de franjas pendientes"
       },
@@ -201,6 +204,9 @@
       },
       "air_flaps_target_percent": {
         "name": "Consigna aletas de aire"
+      },
+      "hopper_fill_percent": {
+        "name": "Nivel de llenado de la tolva"
       },
       "insertion_motor": {
         "name": "Motor de inserción"

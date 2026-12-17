@@ -48,6 +48,72 @@ async def test_air_flap_and_warning_sensors_not_created_when_not_reported(hass, 
     assert _entity_id(hass, entry, "sensor", "sensor_error_code") is not None
 
 
+async def test_hopper_entities_appear_when_enabled_and_track_validity(hass, bridge):
+    entry = await _setup(hass, bridge)
+    assert _entity_id(hass, entry, "sensor", "sensor_hopper_fill_percent") is None
+    assert _entity_id(hass, entry, "binary_sensor", "hopper_low_level") is None
+
+    bridge.state["sensors"].update(
+        {
+            "hopper_enabled": True,
+            "hopper_valid": True,
+            "hopper_fill_percent": 42,
+            "hopper_low_level": True,
+        }
+    )
+    await hass.data[DOMAIN][entry.entry_id].async_refresh()
+    await hass.async_block_till_done()
+
+    fill_id = _entity_id(hass, entry, "sensor", "sensor_hopper_fill_percent")
+    alert_id = _entity_id(hass, entry, "binary_sensor", "hopper_low_level")
+    assert hass.states.get(fill_id).state == "42"
+    assert hass.states.get(alert_id).state == "on"
+
+    bridge.state["sensors"].update(
+        {"hopper_valid": False, "hopper_fill_percent": None, "hopper_low_level": False}
+    )
+    await hass.data[DOMAIN][entry.entry_id].async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(fill_id).state == "unknown"
+    assert hass.states.get(alert_id).state == "unavailable"
+
+    bridge.state["sensors"]["hopper_enabled"] = False
+    await hass.data[DOMAIN][entry.entry_id].async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(fill_id).state == "unavailable"
+    assert hass.states.get(alert_id).state == "unavailable"
+
+
+async def test_hopper_entities_read_hcsr04_extension(hass, bridge):
+    hopper = {"enabled": False, "running": False, "values": {}}
+    bridge.state["extensions"] = {"hcsr04": hopper}
+    entry = await _setup(hass, bridge)
+    assert _entity_id(hass, entry, "sensor", "sensor_hopper_fill_percent") is None
+    assert _entity_id(hass, entry, "binary_sensor", "hopper_low_level") is None
+
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    hopper.update(enabled=True, running=True, values={"fill_percent": 0, "low_level": True})
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    fill_id = _entity_id(hass, entry, "sensor", "sensor_hopper_fill_percent")
+    alert_id = _entity_id(hass, entry, "binary_sensor", "hopper_low_level")
+    assert hass.states.get(fill_id).state == "0"
+    assert hass.states.get(alert_id).state == "on"
+
+    hopper["values"] = {"fill_percent": 42, "low_level": False}
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(fill_id).state == "42"
+    assert hass.states.get(alert_id).state == "off"
+
+    hopper["values"] = {"fill_percent": None, "low_level": None}
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(fill_id).state == "unknown"
+    assert hass.states.get(alert_id).state == "unavailable"
+
+
 async def test_room_temperature_unavailable_without_room_sensor(hass, bridge):
     bridge.state["sensors"].update({"room_temperature": None, "room_sensor_connected": False})
     entry = await _setup(hass, bridge)

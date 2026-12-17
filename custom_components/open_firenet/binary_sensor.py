@@ -10,7 +10,8 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -21,6 +22,18 @@ from .coordinator import OpenFirenetCoordinator
 @dataclass(frozen=True, kw_only=True)
 class OpenFirenetBinarySensorDescription(BinarySensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], bool]
+    optional: bool = False
+    offered_fn: Callable[[dict[str, Any]], bool] | None = None
+    available_fn: Callable[[dict[str, Any]], bool] | None = None
+
+
+def _hopper_enabled(data: dict[str, Any]) -> bool:
+    return data.get("sensors", {}).get("hopper_enabled") is True
+
+
+def _hopper_valid(data: dict[str, Any]) -> bool:
+    sensors = data.get("sensors", {})
+    return sensors.get("hopper_enabled") is True and sensors.get("hopper_valid") is True
 
 
 BINARY_SENSOR_TYPES: tuple[OpenFirenetBinarySensorDescription, ...] = (
@@ -71,6 +84,17 @@ BINARY_SENSOR_TYPES: tuple[OpenFirenetBinarySensorDescription, ...] = (
         ),
     ),
     OpenFirenetBinarySensorDescription(
+        key="hopper_low_level",
+        name="Low Pellet Level",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        icon="mdi:alert",
+        optional=True,
+        offered_fn=_hopper_enabled,
+        available_fn=_hopper_valid,
+        value_fn=lambda data: _hopper_valid(data)
+        and data.get("sensors", {}).get("hopper_low_level") is True,
+    ),
+    OpenFirenetBinarySensorDescription(
         key="eco_mode_possible",
         name="Eco Mode Possible",
         icon="mdi:leaf",
@@ -96,13 +120,37 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: OpenFirenetCoordinator = hass.data[DOMAIN][entry.entry_id]
+    registry = er.async_get(hass)
+
+    def _offered(description: OpenFirenetBinarySensorDescription) -> bool:
+        if not description.optional:
+            return True
+        if description.offered_fn is not None and description.offered_fn(coordinator.data):
+            return True
+        unique_id = f"{entry.entry_id}_{description.key}"
+        return registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is not None
+
+    offered = [description for description in BINARY_SENSOR_TYPES if _offered(description)]
     async_add_entities(
-        [
-            OpenFirenetBinarySensor(coordinator, entry, description)
-            for description in BINARY_SENSOR_TYPES
-        ]
+        [OpenFirenetBinarySensor(coordinator, entry, description) for description in offered]
         + [OpenFirenetSchedulePendingSensor(coordinator, entry, SCHEDULE_PENDING)]
     )
+    added_keys = {description.key for description in offered}
+
+    @callback
+    def _add_new_optional_entities() -> None:
+        new_descriptions = [
+            description
+            for description in BINARY_SENSOR_TYPES
+            if description.key not in added_keys and _offered(description)
+        ]
+        if new_descriptions:
+            added_keys.update(description.key for description in new_descriptions)
+            async_add_entities(
+                [OpenFirenetBinarySensor(coordinator, entry, description) for description in new_descriptions]
+            )
+
+    entry.async_on_unload(coordinator.async_add_listener(_add_new_optional_entities))
 
 
 class OpenFirenetBinarySensor(
@@ -140,6 +188,13 @@ class OpenFirenetBinarySensor(
     @property
     def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def available(self) -> bool:
+        description = self.entity_description
+        return super().available and (
+            description.available_fn is None or description.available_fn(self.coordinator.data)
+        )
 
 
 class OpenFirenetSchedulePendingSensor(OpenFirenetBinarySensor):
