@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.23.0 (2026-12-18)
 
 ### New
 - "Error Message" sensor: the stove's error in words and in your language, for example "Pellet tank empty" or "Pellet lid open", instead of a bare "Problem". When the stove reports several errors at once, its `errors` attribute lists them all. With a bridge on firmware older than 5.4.0, only an empty pellet tank is named and the other errors show as "Other error". (#88)
