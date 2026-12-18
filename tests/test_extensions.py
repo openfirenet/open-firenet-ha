@@ -309,3 +309,89 @@ async def test_unknown_extension_does_not_loop_schema_fetches(hass, bridge):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert bridge.extensions_gets == 3
+
+
+async def test_extension_entities_survive_orphan_cleanup_on_reload(hass, bridge):
+    bridge.extensions = PELLET_SCHEMA
+    bridge.state["extensions"] = {
+        "pellet_level": {
+            "enabled": True,
+            "running": True,
+            "healthy": True,
+            "fault": False,
+            "status": "ok",
+            "values": {"distance_cm": 40.0, "level_percent": 45.0, "remaining_kg": 18.0, "low": False},
+        }
+    }
+    entry = await _setup(hass, bridge)
+    reg = er.async_get(hass)
+    before_ids = {
+        e.entity_id: e.unique_id
+        for e in er.async_entries_for_config_entry(reg, entry.entry_id)
+        if "_ext_" in e.unique_id
+    }
+    assert len(before_ids) == 4
+
+    # Reloading runs _cleanup_orphaned_entities(); extension entities must stay registered.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    after_ids = {
+        e.entity_id: e.unique_id
+        for e in er.async_entries_for_config_entry(reg, entry.entry_id)
+        if "_ext_" in e.unique_id
+    }
+    assert after_ids == before_ids
+
+
+async def test_known_pellet_uses_translation_keys_unknown_uses_firmware_label(hass, bridge):
+    bridge.extensions = {
+        "i2c": {"sda": 2, "scl": 4},
+        "extensions": [
+            *PELLET_SCHEMA["extensions"],
+            {
+                "id": "custom_ext",
+                "name": "Custom Module",
+                "enabled": True,
+                "running": True,
+                "healthy": True,
+                "fault": False,
+                "status": "ok",
+                "values": [
+                    {"key": "raw", "label": "Raw Value", "unit": "", "kind": "generic", "is_binary": False},
+                ],
+            },
+        ],
+    }
+    bridge.state["extensions"] = {
+        "pellet_level": {
+            "enabled": True,
+            "running": True,
+            "healthy": True,
+            "fault": False,
+            "status": "ok",
+            "values": {"distance_cm": 40.0, "level_percent": 45.0, "remaining_kg": 18.0, "low": False},
+        },
+        "custom_ext": {
+            "enabled": True,
+            "running": True,
+            "healthy": True,
+            "fault": False,
+            "status": "ok",
+            "values": {"raw": 7},
+        },
+    }
+    entry = await _setup(hass, bridge)
+    reg = er.async_get(hass)
+
+    dist_entry = reg.async_get(_entity_id(hass, entry, "sensor", "ext_pellet_level_distance_cm"))
+    low_entry = reg.async_get(_entity_id(hass, entry, "binary_sensor", "ext_bin_pellet_level_low"))
+    custom_entry = reg.async_get(_entity_id(hass, entry, "sensor", "ext_custom_ext_raw"))
+
+    assert dist_entry is not None
+    assert dist_entry.translation_key == "pellet_level_distance_cm"
+    assert low_entry is not None
+    assert low_entry.translation_key == "pellet_level_low"
+    assert custom_entry is not None
+    assert custom_entry.translation_key is None
+    assert hass.states.get(custom_entry.entity_id).attributes.get("friendly_name", "").endswith("Custom Module Raw Value")

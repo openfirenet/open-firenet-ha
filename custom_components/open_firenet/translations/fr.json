@@ -89,6 +89,9 @@
       },
       "eco_mode_possible": {
         "name": "Mode éco possible"
+      },
+      "pellet_level_low": {
+        "name": "Niveau de granulés bas"
       }
     },
     "fan": {
@@ -253,6 +256,15 @@
       },
       "on_off_cycles": {
         "name": "Cycles marche/arrêt"
+      },
+      "pellet_level_distance_cm": {
+        "name": "Distance niveau de granulés"
+      },
+      "pellet_level_level_percent": {
+        "name": "Niveau de granulés"
+      },
+      "pellet_level_remaining_kg": {
+        "name": "Granulés restants"
       }
     },
     "time": {

@@ -13,9 +13,38 @@ from .const import DOMAIN, get_model_name
 from .coordinator import OpenFirenetCoordinator
 
 
+KNOWN_EXTENSION_TRANSLATION_KEYS: dict[tuple[str, str], str] = {
+    ("pellet_level", "distance_cm"): "pellet_level_distance_cm",
+    ("pellet_level", "level_percent"): "pellet_level_level_percent",
+    ("pellet_level", "remaining_kg"): "pellet_level_remaining_kg",
+    ("pellet_level", "low"): "pellet_level_low",
+}
+
+
 def is_binary_extension_value(val_schema: dict[str, Any]) -> bool:
     """Return True when an extension value belongs on the binary_sensor platform."""
     return bool(val_schema.get("is_binary")) or val_schema.get("kind") == "binary_alert"
+
+
+def extension_unique_id(entry_id: str, ext_id: str, val_schema: dict[str, Any]) -> str:
+    """Return the stable unique_id for an extension value entity."""
+    val_key = val_schema["key"]
+    prefix = "ext_bin" if is_binary_extension_value(val_schema) else "ext"
+    return f"{entry_id}_{prefix}_{ext_id}_{val_key}"
+
+
+def extension_unique_ids(entry_id: str, extensions_schema: dict[str, Any]) -> set[str]:
+    """Return all valid unique_ids for the currently known extension schema."""
+    ids: set[str] = set()
+    for ext_id, ext_schema in extensions_schema.items():
+        for val_schema in ext_schema.get("values", []):
+            if not isinstance(val_schema, dict):
+                continue
+            val_key = val_schema.get("key")
+            if not isinstance(val_key, str) or not val_key:
+                continue
+            ids.add(extension_unique_id(entry_id, ext_id, val_schema))
+    return ids
 
 
 def register_extension_platform(
@@ -68,9 +97,14 @@ class OpenFirenetExtensionEntity(CoordinatorEntity[OpenFirenetCoordinator]):
         self._ext_id: str = ext_schema["id"]
         self._val_key: str = val_schema["key"]
 
-        ext_name = ext_schema.get("name") or self._ext_id
-        val_label = val_schema.get("label") or self._val_key
-        self._attr_name = f"{ext_name} {val_label}"
+        translation_key = KNOWN_EXTENSION_TRANSLATION_KEYS.get((self._ext_id, self._val_key))
+        if translation_key is not None:
+            # Known modules use integration translations; unknown modules fall back to firmware labels.
+            self._attr_translation_key = translation_key
+        else:
+            ext_name = ext_schema.get("name") or self._ext_id
+            val_label = val_schema.get("label") or self._val_key
+            self._attr_name = f"{ext_name} {val_label}"
 
     @property
     def device_info(self) -> dict[str, Any]:
