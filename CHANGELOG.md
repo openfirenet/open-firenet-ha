@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- Bridge extensions (such as the pellet hopper level sensor): entities are created automatically from the bridge's `/api/extensions` schema and updated from `/api/state`. Requires bridge firmware with extension support. (#156 of the firmware repository)
+
 ## v2.23.0 (2026-12-18)
 
 ### New

@@ -109,6 +109,9 @@ class FakeBridge:
         self.not_ready_posts = 0  # bridge firmware 4.0: number of POSTs answered 503 "stove_not_ready"
         self.max_fan_level = 5  # firmware-side clamp, lets tests prove the device wins
         self.invalid_utf8 = False  # the state carries a byte that is not valid UTF-8
+        self.extensions: dict | None = None  # /api/extensions payload, or None for 404 (older firmware)
+        self.extensions_gets = 0
+        self.extensions_error: tuple[int, dict] | None = None  # optional (status, json) for /api/extensions
 
     def _refusal(self) -> web.Response:
         return web.json_response(
@@ -151,9 +154,21 @@ class FakeBridge:
             self.state["controls"][state_key] = value
         return web.json_response({"ok": True})
 
+    async def _get_extensions(self, request: web.Request) -> web.Response:
+        if self.refuse_name:
+            return self._refusal()
+        self.extensions_gets += 1
+        if self.extensions_error is not None:
+            status, body = self.extensions_error
+            return web.json_response(body, status=status)
+        if self.extensions is None:
+            return web.Response(status=404)
+        return web.json_response(self.extensions)
+
     def app(self) -> web.Application:
         app = web.Application()
         app.router.add_get("/api/state", self._get_state)
+        app.router.add_get("/api/extensions", self._get_extensions)
         app.router.add_post("/api/controls", self._post_controls)
         return app
 

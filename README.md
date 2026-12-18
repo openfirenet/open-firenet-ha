@@ -116,6 +116,12 @@ The **Install** button downloads the release, checks its signature and checksum,
 - The installation is refused until the stove is switched off (standby is not enough), because the bridge restarts.
 - A bridge whose update slot is too small for the new firmware needs one USB installation with the [installer](https://github.com/openfirenet/open-firenet-installer) first; the error message says so.
 
+### Extensions
+
+Optional hardware extensions on the bridge (such as the pellet hopper level sensor) are discovered automatically from `/api/extensions` and updated from `/api/state`, without the integration needing to know each sensor ahead of time. This requires bridge firmware with extension support; older bridge firmware continues to work normally.
+
+If you also enable MQTT discovery on the bridge, the bridge publishes the same extension values over MQTT as well — use either this integration or MQTT discovery, not both, to avoid duplicate entities.
+
 ### Number
 | Entity ID | Name | Description | Range |
 |---|---|---|---|

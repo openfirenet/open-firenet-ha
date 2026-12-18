@@ -12,6 +12,7 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from .binary_sensor import BINARY_SENSOR_TYPES, SCHEDULE_PENDING
 from .const import CONF_MULTIAIR, DEFAULT_SCAN_INTERVAL, DOMAIN, get_model_name, is_multiair_supported
 from .coordinator import OpenFirenetCoordinator
+from .extensions import extension_unique_ids
 from .schedule import DAYS as SCHEDULE_DAYS
 from .sensor import SENSOR_TYPES
 
@@ -31,7 +32,13 @@ PLATFORMS = [
 
 
 @callback
-def _cleanup_orphaned_entities(hass: HomeAssistant, entry: ConfigEntry, multiair: bool, slots_per_day: int = 2) -> None:
+def _cleanup_orphaned_entities(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    multiair: bool,
+    slots_per_day: int = 2,
+    extensions_schema: dict | None = None,
+) -> None:
     """Remove orphaned entities from older integration versions.
 
     Isolation guarantees:
@@ -74,6 +81,8 @@ def _cleanup_orphaned_entities(hass: HomeAssistant, entry: ConfigEntry, multiair
             f"{entry.entry_id}_fan_multiair_1",
             f"{entry.entry_id}_fan_multiair_2",
         }
+    if extensions_schema:
+        valid_unique_ids |= extension_unique_ids(entry.entry_id, extensions_schema)
 
     entity_reg = er.async_get(hass)
     entries = er.async_entries_for_config_entry(entity_reg, entry.entry_id)
@@ -162,6 +171,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry,
         is_multiair_supported(coordinator.data, entry.options.get(CONF_MULTIAIR, False)),
         coordinator.data.get("schedule_slots_per_day", 2),
+        coordinator.extensions_schema,
     )
 
     # Ensure device registry reflects current stove model and versions

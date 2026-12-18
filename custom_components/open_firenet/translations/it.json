@@ -89,6 +89,9 @@
       },
       "eco_mode_possible": {
         "name": "Modalità eco possibile"
+      },
+      "pellet_level_low": {
+        "name": "Livello pellet basso"
       }
     },
     "fan": {
@@ -253,6 +256,15 @@
       },
       "on_off_cycles": {
         "name": "Cicli acceso/spento"
+      },
+      "pellet_level_distance_cm": {
+        "name": "Distanza livello pellet"
+      },
+      "pellet_level_level_percent": {
+        "name": "Livello pellet"
+      },
+      "pellet_level_remaining_kg": {
+        "name": "Pellet rimanenti"
       }
     },
     "time": {

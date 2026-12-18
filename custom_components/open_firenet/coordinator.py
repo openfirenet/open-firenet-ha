@@ -4,6 +4,7 @@ import asyncio
 import logging
 import re
 from datetime import timedelta
+from typing import Any
 
 import aiohttp
 from homeassistant.core import HomeAssistant
@@ -55,11 +56,60 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
         )
         # Schedule times changed in Home Assistant and not sent to the stove yet: (slot index, "start" | "end") -> time.
         self._schedule_pending: dict[tuple[int, str], time] = {}
+        # Extension schemas from /api/extensions keyed by extension id.
+        self.extensions_schema: dict[str, dict[str, Any]] = {}
+        self._schema_loaded = False
+        self._schema_attempted_missing: set[tuple[str, str | None]] = set()
+
+    def _missing_schema_pairs(self, state: dict[str, Any]) -> set[tuple[str, str | None]]:
+        missing: set[tuple[str, str | None]] = set()
+        extensions = state.get("extensions")
+        if not isinstance(extensions, dict):
+            return missing
+        for ext_id, ext_state in extensions.items():
+            schema = self.extensions_schema.get(ext_id)
+            values = ext_state.get("values") if isinstance(ext_state, dict) else None
+            if schema is None:
+                if isinstance(values, dict) and values:
+                    for k in values:
+                        missing.add((ext_id, k))
+                else:
+                    missing.add((ext_id, None))
+                continue
+            if isinstance(values, dict):
+                known_keys = {v.get("key") for v in schema.get("values", []) if isinstance(v, dict)}
+                for k in values:
+                    if k not in known_keys:
+                        missing.add((ext_id, k))
+        return missing
+
+    async def _async_refresh_extensions_schema(self) -> bool:
+        try:
+            async with asyncio.timeout(10):
+                payload = await self._client.fetch_extensions()
+        except (asyncio.TimeoutError, aiohttp.ClientError, ValueError, BridgeRefusedName, StoveNotReady) as err:
+            # Never fail the stove update if schema discovery fails; retry on the next poll.
+            _LOGGER.debug("Could not fetch extension schema from %s: %s", self.host, err)
+            self._schema_loaded = False
+            return False
+
+        if payload is None:
+            self.extensions_schema = {}
+        elif isinstance(payload, dict):
+            raw_exts = payload.get("extensions")
+            if isinstance(raw_exts, list):
+                self.extensions_schema = {
+                    ext["id"]: ext
+                    for ext in raw_exts
+                    if isinstance(ext, dict) and isinstance(ext.get("id"), str)
+                }
+        self._schema_loaded = True
+        return True
 
     async def _async_update_data(self) -> dict:
         try:
             async with asyncio.timeout(10):
-                return await self._client.fetch_state()
+                state = await self._client.fetch_state()
         except BridgeRefusedName as err:
             raise UpdateFailed(
                 f"The bridge does not answer under the name {err.host or self.host}. Open its page by its IP address"
@@ -70,6 +120,12 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
             raise UpdateFailed(f"Timeout connecting to {self.host}") from err
         except aiohttp.ClientError as err:
             raise UpdateFailed(f"Error communicating with {self.host}: {err}") from err
+
+        missing = self._missing_schema_pairs(state)
+        if not self._schema_loaded or (missing - self._schema_attempted_missing):
+            if await self._async_refresh_extensions_schema():
+                self._schema_attempted_missing.update(missing)
+        return state
 
     async def async_set_controls(self, **kwargs) -> None:
         # A command that the bridge refuses or that cannot reach it is shown as a message, not as a raw HTTP error.
