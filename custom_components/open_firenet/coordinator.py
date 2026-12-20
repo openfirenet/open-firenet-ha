@@ -10,11 +10,11 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 from datetime import time
 
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import BridgeRefusedName, OpenFirenetClient, StoveNotReady
+from .api import BridgeAuthFailed, BridgeRefusedName, OpenFirenetClient, StoveNotReady
 from .const import DOMAIN
 from .schedule import (
     SLOT_COUNT,
@@ -45,9 +45,9 @@ def _to_snake(key: str) -> str:
 
 
 class OpenFirenetCoordinator(DataUpdateCoordinator):
-    def __init__(self, hass: HomeAssistant, host: str, scan_interval: int) -> None:
+    def __init__(self, hass: HomeAssistant, host: str, scan_interval: int, password: str | None = None) -> None:
         self.host = host
-        self._client = OpenFirenetClient(host, async_get_clientsession(hass))
+        self._client = OpenFirenetClient(host, async_get_clientsession(hass), password)
         super().__init__(
             hass,
             _LOGGER,
@@ -87,7 +87,7 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
         try:
             async with asyncio.timeout(10):
                 payload = await self._client.fetch_extensions()
-        except (asyncio.TimeoutError, aiohttp.ClientError, ValueError, BridgeRefusedName, StoveNotReady) as err:
+        except (asyncio.TimeoutError, aiohttp.ClientError, ValueError, BridgeRefusedName, BridgeAuthFailed, StoveNotReady) as err:
             # Never fail the stove update if schema discovery fails; retry on the next poll.
             _LOGGER.debug("Could not fetch extension schema from %s: %s", self.host, err)
             self._schema_loaded = False
@@ -110,6 +110,10 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
         try:
             async with asyncio.timeout(10):
                 state = await self._client.fetch_state()
+        except BridgeAuthFailed as err:
+            # The bridge asks for a password this entry does not have (or no longer the right one): Home Assistant
+            # then offers to enter it ("Reauthenticate").
+            raise ConfigEntryAuthFailed(f"The bridge at {self.host} refused the password") from err
         except BridgeRefusedName as err:
             raise UpdateFailed(
                 f"The bridge does not answer under the name {err.host or self.host}. Open its page by its IP address"
@@ -133,6 +137,8 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
             await self._client.set_controls(kwargs)
         except StoveNotReady as err:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="stove_not_ready") from err
+        except BridgeAuthFailed as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="auth_failed") from err
         except BridgeRefusedName as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

@@ -6,7 +6,9 @@ commands on POST /api/controls and updates its own model immediately on POST.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import time
 
 import copy
 
@@ -112,6 +114,9 @@ class FakeBridge:
         self.extensions: dict | None = None  # /api/extensions payload, or None for 404 (older firmware)
         self.extensions_gets = 0
         self.extensions_error: tuple[int, dict] | None = None  # optional (status, json) for /api/extensions
+        self.password: str | None = None  # bridge firmware 6.0: HTTP Digest password of the page and the API
+        self.locked = False  # 429: too many wrong passwords from this address
+        self.challenges = 0  # 401 answers sent
 
     def _refusal(self) -> web.Response:
         return web.json_response(
@@ -165,8 +170,41 @@ class FakeBridge:
             return web.Response(status=404)
         return web.json_response(self.extensions)
 
+    # HTTP Digest as the firmware checks it (firenet_web_auth.h): user "admin", realm "Open Firenet", MD5, qop=auth.
+    _REALM = "Open Firenet"
+
+    @staticmethod
+    def _md5(text: str) -> str:
+        return hashlib.md5(text.encode()).hexdigest()
+
+    def _digest_ok(self, request: web.Request) -> bool:
+        header = request.headers.get("Authorization", "")
+        if not header.startswith("Digest "):
+            return False
+        params = {}
+        for part in header[7:].split(","):
+            key, _, value = part.strip().partition("=")
+            params[key.lower()] = value.strip('"')
+        ha1 = self._md5(f"admin:{self._REALM}:{self.password}")
+        ha2 = self._md5(f"{request.method}:{params.get('uri', '')}")
+        expected = self._md5(f"{ha1}:{params.get('nonce')}:{params.get('nc')}:{params.get('cnonce')}:auth:{ha2}")
+        return params.get("username") == "admin" and params.get("response") == expected
+
+    @web.middleware
+    async def _auth(self, request: web.Request, handler):
+        if self.password is None:
+            return await handler(request)
+        if self.locked:
+            return web.json_response({"error": "too_many_attempts", "retry_after": 30}, status=429, headers={"Retry-After": "30"})
+        if self._digest_ok(request):
+            return await handler(request)
+        self.challenges += 1
+        nonce = self._md5(str(time.time()))
+        challenge = f'Digest realm="{self._REALM}", qop="auth", algorithm=MD5, nonce="{nonce}", opaque="x"'
+        return web.json_response({"error": "password_required"}, status=401, headers={"WWW-Authenticate": challenge})
+
     def app(self) -> web.Application:
-        app = web.Application()
+        app = web.Application(middlewares=[self._auth])
         app.router.add_get("/api/state", self._get_state)
         app.router.add_get("/api/extensions", self._get_extensions)
         app.router.add_post("/api/controls", self._post_controls)

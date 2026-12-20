@@ -12,6 +12,7 @@ from datetime import timedelta
 import aiohttp
 from homeassistant.components.update import UpdateDeviceClass, UpdateEntity, UpdateEntityFeature
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -149,7 +150,8 @@ class OpenFirenetFirmwareUpdate(CoordinatorEntity[OpenFirenetCoordinator], Updat
         # is switched on and can ignite at any time.
         if stove.get("state") != "off" or stove.get("is_burning"):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="update_stove_running")
-        password = self._entry.options.get(CONF_OTA_PASSWORD) or None
+        # The bridge password (firmware 6.0) is also its update password; the option is for an update password alone.
+        password = self._entry.options.get(CONF_OTA_PASSWORD) or self._entry.data.get(CONF_PASSWORD) or None
         if device.get("ota_password_set") and not password:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="update_password_required")
 
