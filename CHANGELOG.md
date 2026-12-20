@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- Bridge password: a bridge that asks for a password (bridge firmware 6.0) can be added with it, and Home Assistant asks for it again when it changes (Reauthenticate). The password never crosses the network (HTTP Digest); it is also used for firmware updates when the update password option is empty. (#183 of the firmware repository)
 - "Warning Message" sensor: the stove's warnings in words and in your language, for example "Door open", "Flue gas flap open" or "Pellet hopper lid open"; its `warnings` attribute lists all those reported at once. (#189 of the firmware repository)
 - Bridge extensions (such as the pellet hopper level sensor): entities are created automatically from the bridge's `/api/extensions` schema and updated from `/api/state`. Requires bridge firmware with extension support. (#156 of the firmware repository)
 

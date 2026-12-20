@@ -32,6 +32,21 @@ class BridgeRefusedName(Exception):
         self.ip = ip
 
 
+class BridgeAuthFailed(Exception):
+    """401: the bridge asks for a password (bridge firmware 6.0 and later) and none, or a wrong one, was given.
+
+    Also 429: too many wrong passwords from this address; the bridge refuses it for `retry_after` seconds.
+    """
+
+    def __init__(self, retry_after: float | None = None) -> None:
+        super().__init__("the bridge refused the password" if retry_after is None else "too many wrong passwords")
+        self.retry_after = retry_after
+
+
+# User name of the bridge's password (HTTP Digest authentication).
+BRIDGE_USER = "admin"
+
+
 class StoveNotReady(Exception):
     """503: the stove is not linked, or has not sent its settings yet. Nothing was sent to the stove."""
 
@@ -41,7 +56,15 @@ class StoveNotReady(Exception):
 
 
 async def _raise_for_refusal(resp: aiohttp.ClientResponse) -> None:
-    """Turn the bridge's two explicit refusals into their own errors; any other error status as usual."""
+    """Turn the bridge's explicit refusals into their own errors; any other error status as usual."""
+    if resp.status == 401:
+        raise BridgeAuthFailed()
+    if resp.status == 429:
+        try:
+            retry_after = float(resp.headers.get("Retry-After", "30"))
+        except ValueError:
+            retry_after = 30.0
+        raise BridgeAuthFailed(retry_after)
     if resp.status == 403:
         try:
             body = await resp.json(content_type=None)
@@ -75,10 +98,15 @@ class OpenFirenetClient:
     its own session.
     """
 
-    def __init__(self, host: str, session: aiohttp.ClientSession | None = None) -> None:
+    def __init__(self, host: str, session: aiohttp.ClientSession | None = None, password: str | None = None) -> None:
         self._base = f"http://{host}"
         self._session: aiohttp.ClientSession | None = session
         self._owns_session = session is None
+        # With a password, every request goes through one Digest middleware: it keeps the bridge's last challenge
+        # and answers it at once, so that a poll costs one request, not two. The bridge never sees the password.
+        self._request_kwargs: dict[str, Any] = (
+            {"middlewares": (aiohttp.DigestAuthMiddleware(BRIDGE_USER, password),)} if password else {}
+        )
 
     def _get_session(self) -> aiohttp.ClientSession:
         if self._session is None or (self._owns_session and self._session.closed):
@@ -96,7 +124,7 @@ class OpenFirenetClient:
 
     async def fetch_state(self) -> dict[str, Any]:
         """GET the unified /api/state payload (device / stove / sensors / controls)."""
-        async with self._get_session().get(f"{self._base}{API_STATE}") as resp:
+        async with self._get_session().get(f"{self._base}{API_STATE}", **self._request_kwargs) as resp:
             await _raise_for_refusal(resp)
             # A bridge up to firmware 4.1.0 can put a byte that is not valid UTF-8 in its state: with a stove on
             # firmware 2.28 it "decoded" the plain Wi-Fi name the stove returned (issue #38). Such a byte must not
@@ -105,7 +133,7 @@ class OpenFirenetClient:
 
     async def fetch_extensions(self) -> dict[str, Any] | None:
         """GET /api/extensions schema, or None when the bridge firmware predates extensions (404)."""
-        async with self._get_session().get(f"{self._base}{API_EXTENSIONS}") as resp:
+        async with self._get_session().get(f"{self._base}{API_EXTENSIONS}", **self._request_kwargs) as resp:
             if resp.status == 404:
                 return None
             await _raise_for_refusal(resp)
@@ -119,6 +147,7 @@ class OpenFirenetClient:
                     json=payload,
                     headers={"Content-Type": "application/json"},
                     timeout=aiohttp.ClientTimeout(total=10),
+                    **self._request_kwargs,
                 ) as resp:
                     await _raise_for_refusal(resp)
                 return
@@ -133,7 +162,7 @@ class OpenFirenetClient:
 
     async def fetch_schedule(self) -> dict[str, Any]:
         """GET the weekly schedule payload from /api/schedule."""
-        async with self._get_session().get(f"{self._base}{API_SCHEDULE}") as resp:
+        async with self._get_session().get(f"{self._base}{API_SCHEDULE}", **self._request_kwargs) as resp:
             await _raise_for_refusal(resp)
             return await resp.json()
 

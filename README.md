@@ -56,6 +56,7 @@ Copy the `custom_components/open_firenet/` directory into your Home Assistant `<
 1. In Home Assistant, go to **Settings** → **Devices & Services** → **Add Integration**.
 2. Search for **Open Firenet**.
 3. Enter the IP address or hostname of your Open Firenet bridge (e.g. `192.168.1.93` or `open-firenet.local`) and the desired poll interval (default: 30 seconds).
+4. If the bridge asks for a password (bridge firmware 6.0, set on its page or with the installer), enter it. If you set, change or remove the password later, Home Assistant asks for it again (**Reauthenticate**).
 
 ---
 
@@ -112,7 +113,7 @@ The **Firmware** entity (`update.open_firenet_firmware`) shows the firmware inst
 The **Install** button downloads the release, checks its signature and checksum, and sends it to the bridge over Wi-Fi. Things to know:
 
 - The bridge must be able to open a TCP connection back to Home Assistant (check the firewall if your bridge is on another network).
-- If you set an update password with the installer, enter it in the options of the integration.
+- If you set an update password with the installer, enter it in the options of the integration. The password of the bridge (firmware 6.0), entered when adding it, is used when the option is empty.
 - The installation is refused until the stove is switched off (standby is not enough), because the bridge restarts.
 - A bridge whose update slot is too small for the new firmware needs one USB installation with the [installer](https://github.com/openfirenet/open-firenet-installer) first; the error message says so.
 

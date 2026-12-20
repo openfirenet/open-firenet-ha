@@ -5,10 +5,12 @@
         "title": "Conexión a Open Firenet",
         "data": {
           "host": "Dirección IP o nombre de host",
+          "password": "Contraseña",
           "scan_interval": "Intervalo de sondeo (segundos)"
         },
         "data_description": {
           "host": "Ejemplo: open-firenet.local o 192.168.1.93",
+          "password": "Solo si el pincho pide una (definida en su página o con el instalador). Usuario: admin.",
           "scan_interval": "Frecuencia de sondeo del pincho, en segundos (10–300)"
         }
       },
@@ -16,10 +18,22 @@
         "title": "Cambiar la dirección del pincho",
         "description": "Introduzca la dirección actual del pincho, por ejemplo después de que su caja le haya dado otra dirección IP. Sus entidades, su historial y sus automatizaciones se conservan.",
         "data": {
-          "host": "Dirección IP o nombre de host"
+          "host": "Dirección IP o nombre de host",
+          "password": "Contraseña"
         },
         "data_description": {
-          "host": "Ejemplo: open-firenet.local o 192.168.1.93"
+          "host": "Ejemplo: open-firenet.local o 192.168.1.93",
+          "password": "Deje vacío para conservar la contraseña guardada."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Contraseña del pincho",
+        "description": "El pincho en {host} pide una contraseña, o la guardada ha cambiado. Introduzca la contraseña definida en el pincho (deje vacío si la quitó).",
+        "data": {
+          "password": "Contraseña"
+        },
+        "data_description": {
+          "password": "Solo si el pincho pide una (definida en su página o con el instalador). Usuario: admin."
         }
       }
     },
@@ -27,11 +41,14 @@
       "cannot_connect": "No se puede conectar al dispositivo. Verifique la dirección IP y que el dispositivo esté encendido.",
       "invalid_response": "El dispositivo respondió pero no parece ser un puente Open Firenet.",
       "unknown": "Error inesperado.",
-      "name_refused": "El pincho no responde con este nombre. Introduzca su dirección IP, o agregue este nombre en la página del pincho (pestaña Pincho, sección Acceso)."
+      "name_refused": "El pincho no responde con este nombre. Introduzca su dirección IP, o agregue este nombre en la página del pincho (pestaña Pincho, sección Acceso).",
+      "invalid_auth": "El pincho rechazó la contraseña.",
+      "too_many_attempts": "Demasiadas contraseñas erróneas: el pincho rechaza esta dirección durante un rato. Vuelva a intentarlo en unos minutos."
     },
     "abort": {
       "already_configured": "Este dispositivo ya está configurado.",
-      "reconfigure_successful": "La dirección ha sido modificada."
+      "reconfigure_successful": "La dirección ha sido modificada.",
+      "reauth_successful": "La contraseña se ha guardado."
     }
   },
   "entity": {
@@ -408,6 +425,9 @@
   "exceptions": {
     "stove_not_ready": {
       "message": "La estufa aún no está lista: el módulo acaba de arrancar o no está conectado a la estufa. No se ha enviado nada; inténtalo de nuevo en unos segundos."
+    },
+    "auth_failed": {
+      "message": "El pincho rechazó la contraseña. Introdúzcala de nuevo en la integración (Volver a autenticar)."
     },
     "name_refused": {
       "message": "El módulo no responde con el nombre {host}. Abre su página mediante su dirección IP (http://{ip}) y añade este nombre en la pestaña Módulo, sección Acceso, o reconfigura la integración con la dirección IP."

@@ -5,10 +5,12 @@
         "title": "Connetti a Open Firenet",
         "data": {
           "host": "Indirizzo IP o nome host",
+          "password": "Password",
           "scan_interval": "Intervallo di aggiornamento (secondi)"
         },
         "data_description": {
           "host": "Esempio: open-firenet.local o 192.168.1.93",
+          "password": "Solo se il bridge ne chiede una (impostata nella sua pagina o con l'installer). Nome utente: admin.",
           "scan_interval": "Ogni quanto interrogare il bridge, in secondi (10–300)"
         }
       },
@@ -16,10 +18,22 @@
         "title": "Cambia l'indirizzo del bridge",
         "description": "Inserisci l'indirizzo attuale del bridge, per esempio dopo che il router gli ha assegnato un altro indirizzo IP. Le sue entità, il loro storico e le tue automazioni vengono conservati.",
         "data": {
-          "host": "Indirizzo IP o nome host"
+          "host": "Indirizzo IP o nome host",
+          "password": "Password"
         },
         "data_description": {
-          "host": "Esempio: open-firenet.local o 192.168.1.93"
+          "host": "Esempio: open-firenet.local o 192.168.1.93",
+          "password": "Lascia vuoto per mantenere la password salvata."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Password del bridge",
+        "description": "Il bridge all'indirizzo {host} chiede una password, oppure quella salvata è cambiata. Inserisci la password impostata sul bridge (lascia vuoto se l'hai rimossa).",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Solo se il bridge ne chiede una (impostata nella sua pagina o con l'installer). Nome utente: admin."
         }
       }
     },
@@ -27,11 +41,14 @@
       "cannot_connect": "Impossibile connettersi al dispositivo. Controlla l'indirizzo IP e verifica che il dispositivo sia online.",
       "invalid_response": "Il dispositivo ha risposto, ma non sembra essere un bridge Open Firenet.",
       "unknown": "Errore imprevisto.",
-      "name_refused": "Il bridge non risponde con questo nome. Inserisci il suo indirizzo IP, oppure aggiungi questo nome nella pagina del bridge (scheda Bridge, sezione Accesso)."
+      "name_refused": "Il bridge non risponde con questo nome. Inserisci il suo indirizzo IP, oppure aggiungi questo nome nella pagina del bridge (scheda Bridge, sezione Accesso).",
+      "invalid_auth": "Il bridge ha rifiutato la password.",
+      "too_many_attempts": "Troppe password errate: il bridge rifiuta questo indirizzo per un po'. Riprova tra qualche minuto."
     },
     "abort": {
       "already_configured": "Questo dispositivo è già configurato.",
-      "reconfigure_successful": "L'indirizzo è stato modificato."
+      "reconfigure_successful": "L'indirizzo è stato modificato.",
+      "reauth_successful": "La password è stata salvata."
     }
   },
   "entity": {
@@ -408,6 +425,9 @@
   "exceptions": {
     "stove_not_ready": {
       "message": "La stufa non è ancora pronta: il bridge è appena stato avviato o non è collegato alla stufa. Non è stato inviato nulla; riprova tra qualche secondo."
+    },
+    "auth_failed": {
+      "message": "Il bridge ha rifiutato la password. Inseriscila di nuovo nell'integrazione (Riautentica)."
     },
     "name_refused": {
       "message": "Il bridge non risponde con il nome {host}. Apri la sua pagina con l'indirizzo IP (http://{ip}) e aggiungi questo nome nella scheda Bridge, sezione Accesso, oppure configura di nuovo l'integrazione con l'indirizzo IP."

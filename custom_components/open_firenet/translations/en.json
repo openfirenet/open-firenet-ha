@@ -5,10 +5,12 @@
         "title": "Connect to Open Firenet",
         "data": {
           "host": "IP address or hostname",
+          "password": "Password",
           "scan_interval": "Poll interval (seconds)"
         },
         "data_description": {
           "host": "Example: open-firenet.local or 192.168.1.93",
+          "password": "Only if the bridge asks for one (set on its page or with the installer). User name: admin.",
           "scan_interval": "How often to poll the bridge, in seconds (10–300)"
         }
       },
@@ -16,10 +18,22 @@
         "title": "Change the bridge's address",
         "description": "Enter the address the bridge has now, for instance after your router gave it another IP address. Its entities, their history and your automations are kept.",
         "data": {
-          "host": "IP address or hostname"
+          "host": "IP address or hostname",
+          "password": "Password"
         },
         "data_description": {
-          "host": "Example: open-firenet.local or 192.168.1.93"
+          "host": "Example: open-firenet.local or 192.168.1.93",
+          "password": "Leave empty to keep the saved password."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Bridge password",
+        "description": "The bridge at {host} asks for a password, or the saved one was changed. Enter the password set on the bridge (leave empty if you removed it).",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Only if the bridge asks for one (set on its page or with the installer). User name: admin."
         }
       }
     },
@@ -27,11 +41,14 @@
       "cannot_connect": "Cannot connect to the device. Check the IP address and that the device is online.",
       "invalid_response": "Device responded but does not look like an Open Firenet bridge.",
       "unknown": "Unexpected error.",
-      "name_refused": "The bridge does not answer under this name. Enter its IP address, or add this name on the bridge's page (Bridge tab, section Access)."
+      "name_refused": "The bridge does not answer under this name. Enter its IP address, or add this name on the bridge's page (Bridge tab, section Access).",
+      "invalid_auth": "The bridge refused the password.",
+      "too_many_attempts": "Too many wrong passwords: the bridge refuses this address for a while. Try again in a few minutes."
     },
     "abort": {
       "already_configured": "This device is already configured.",
-      "reconfigure_successful": "The address was changed."
+      "reconfigure_successful": "The address was changed.",
+      "reauth_successful": "The password was saved."
     }
   },
   "entity": {
@@ -408,6 +425,9 @@
   "exceptions": {
     "stove_not_ready": {
       "message": "The stove is not ready yet: the bridge has just started or is not linked to the stove. Nothing was sent; try again in a few seconds."
+    },
+    "auth_failed": {
+      "message": "The bridge refused the password. Enter it again in the integration (Reauthenticate)."
     },
     "name_refused": {
       "message": "The bridge does not answer under the name {host}. Open its page by its IP address (http://{ip}) and add this name in the Bridge tab, section Access, or set up the integration again with the IP address."
