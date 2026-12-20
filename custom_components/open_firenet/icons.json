@@ -149,6 +149,12 @@
           "none": "mdi:check-circle-outline"
         }
       },
+      "stove_warning": {
+        "default": "mdi:alert-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
+      },
       "stove_state": {
         "default": "mdi:heating-coil"
       },

@@ -248,6 +248,22 @@
       "error_sub": {
         "name": "Sous-code d'erreur"
       },
+      "stove_warning": {
+        "name": "Message d'avertissement",
+        "state": {
+          "none": "Aucun avertissement",
+          "flue_gas_flap": "Clapet des fumées ouvert",
+          "not_in_position": "Poêle pas en position",
+          "flaps_open": "Clapet anti-retour de flamme ou clapet des fumées ouvert",
+          "air_flaps_calibrating": "Étalonnage des volets d'air",
+          "low_pressure": "Dépression insuffisante",
+          "lid_or_door_open": "Trappe du réservoir ou porte ouverte",
+          "door_open": "Porte ouverte",
+          "lid_open": "Trappe du réservoir à pellets ouverte",
+          "room_sensor_lost": "Signal de la sonde d'ambiance perdu",
+          "other": "Autre avertissement"
+        }
+      },
       "warning_code": {
         "name": "Code d'avertissement"
       },

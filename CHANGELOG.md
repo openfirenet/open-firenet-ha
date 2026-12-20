@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### New
+- "Warning Message" sensor: the stove's warnings in words and in your language, for example "Door open", "Flue gas flap open" or "Pellet hopper lid open"; its `warnings` attribute lists all those reported at once. (#189 of the firmware repository)
 - Bridge extensions (such as the pellet hopper level sensor): entities are created automatically from the bridge's `/api/extensions` schema and updated from `/api/state`. Requires bridge firmware with extension support. (#156 of the firmware repository)
 
 ## v2.23.0 (2026-12-18)

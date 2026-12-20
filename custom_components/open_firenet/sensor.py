@@ -169,6 +169,61 @@ def _stove_error_attributes(data: dict[str, Any]) -> dict[str, Any] | None:
     return {"errors": keys, "error_code": data["stove"]["error_code"]}
 
 
+# The stove's warnings, a set of bits like the error code (issue openfirenet/open-firenet#189), named with the same
+# tables as the bridge's page. Firmware 2.26 and later: the stove's own list, except 0x80, which a 2.29 stove sets
+# while its flue gas flap is open (seen on a PARO); on 2.26 / 2.27 (`version_frame` V1) the list names it "stove not in
+# position". Firmware 2.25: its own two bits, which are also the two the layouts share.
+def _warning_table(data: dict[str, Any]) -> tuple[tuple[int, str], ...]:
+    numeric_link = data.get("numeric_link")
+    if numeric_link or numeric_link is None:
+        return ((0x2, "lid_open"), (0x1, "room_sensor_lost"))
+    return (
+        (0x80, "not_in_position" if data.get("version_frame") == "V1" else "flue_gas_flap"),
+        (0x40, "flaps_open"),
+        (0x20, "air_flaps_calibrating"),
+        (0x10, "low_pressure"),
+        (0x8, "lid_or_door_open"),
+        (0x4, "door_open"),
+        (0x2, "lid_open"),
+        (0x1, "room_sensor_lost"),
+    )
+
+
+STOVE_WARNING_STATES = [
+    "none", "flue_gas_flap", "not_in_position", "flaps_open", "air_flaps_calibrating", "low_pressure",
+    "lid_or_door_open", "door_open", "lid_open", "room_sensor_lost", "other",
+]
+
+
+def stove_warnings(data: dict[str, Any]) -> list[str] | None:
+    """The keys of the warnings the stove reports, highest bit first; "other" for bits no table names."""
+    code = data.get("stove", {}).get("warning_code")
+    if code is None:
+        return None
+    table = _warning_table(data)
+    keys = [key for bit, key in table if code & bit]
+    # The lid input, for a stove that reports it without the warning.
+    if data.get("raw_sensors", {}).get("hopperLidClosed") == 0 and not {"lid_open", "lid_or_door_open"} & set(keys):
+        keys.append("lid_open")
+    if code & ~sum(bit for bit, _ in table):
+        keys.append("other")
+    return keys
+
+
+def _stove_warning(data: dict[str, Any]) -> str | None:
+    keys = stove_warnings(data)
+    if keys is None:
+        return None
+    return keys[0] if keys else "none"
+
+
+def _stove_warning_attributes(data: dict[str, Any]) -> dict[str, Any] | None:
+    keys = stove_warnings(data)
+    if keys is None:
+        return None
+    return {"warnings": keys, "warning_code": data["stove"]["warning_code"]}
+
+
 SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
     OpenFirenetSensorEntityDescription(
         key="room_temperature",
@@ -341,6 +396,15 @@ SENSOR_TYPES: tuple[OpenFirenetSensorEntityDescription, ...] = (
         name="Error Sub-code",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.get("stove", {}).get("error_sub"),
+    ),
+    OpenFirenetSensorEntityDescription(
+        key="stove_warning",
+        name="Warning Message",
+        device_class=SensorDeviceClass.ENUM,
+        options=STOVE_WARNING_STATES,
+        optional=True,
+        value_fn=_stove_warning,
+        attrs_fn=_stove_warning_attributes,
     ),
     OpenFirenetSensorEntityDescription(
         key="warning_code",

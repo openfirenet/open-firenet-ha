@@ -248,6 +248,22 @@
       "error_sub": {
         "name": "Fehler-Untercode"
       },
+      "stove_warning": {
+        "name": "Warnmeldung",
+        "state": {
+          "none": "Keine Warnung",
+          "flue_gas_flap": "Rauchgasklappe offen",
+          "not_in_position": "Ofen nicht in Position",
+          "flaps_open": "Rückbrandklappe oder Rauchgasklappe offen",
+          "air_flaps_calibrating": "Luftklappen werden kalibriert",
+          "low_pressure": "Zu wenig Unterdruck",
+          "lid_or_door_open": "Pelletbehälter-Deckel oder Tür offen",
+          "door_open": "Tür offen",
+          "lid_open": "Pelletbehälter-Deckel offen",
+          "room_sensor_lost": "Raumfühler-Signal verloren",
+          "other": "Andere Warnung"
+        }
+      },
       "warning_code": {
         "name": "Warncode"
       },
