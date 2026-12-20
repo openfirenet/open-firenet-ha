@@ -248,6 +248,22 @@
       "error_sub": {
         "name": "Subcódigo de error"
       },
+      "stove_warning": {
+        "name": "Mensaje de aviso",
+        "state": {
+          "none": "Sin aviso",
+          "flue_gas_flap": "Compuerta de humos abierta",
+          "not_in_position": "Estufa fuera de posición",
+          "flaps_open": "Compuerta antirretorno de llama o compuerta de humos abierta",
+          "air_flaps_calibrating": "Calibrando las aletas de aire",
+          "low_pressure": "Depresión insuficiente",
+          "lid_or_door_open": "Tapa del depósito o puerta abierta",
+          "door_open": "Puerta abierta",
+          "lid_open": "Tapa del depósito de pellets abierta",
+          "room_sensor_lost": "Señal del sensor de ambiente perdida",
+          "other": "Otro aviso"
+        }
+      },
       "warning_code": {
         "name": "Código de advertencia"
       },

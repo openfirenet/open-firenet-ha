@@ -248,6 +248,22 @@
       "error_sub": {
         "name": "Error Sub-code"
       },
+      "stove_warning": {
+        "name": "Warning Message",
+        "state": {
+          "none": "No warning",
+          "flue_gas_flap": "Flue gas flap open",
+          "not_in_position": "Stove not in position",
+          "flaps_open": "Burn-back or flue gas flap open",
+          "air_flaps_calibrating": "Air flaps calibrating",
+          "low_pressure": "Not enough low pressure",
+          "lid_or_door_open": "Pellet lid or door open",
+          "door_open": "Door open",
+          "lid_open": "Pellet hopper lid open",
+          "room_sensor_lost": "Room sensor signal lost",
+          "other": "Other warning"
+        }
+      },
       "warning_code": {
         "name": "Warning Code"
       },

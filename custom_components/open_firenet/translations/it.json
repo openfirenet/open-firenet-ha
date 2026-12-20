@@ -248,6 +248,22 @@
       "error_sub": {
         "name": "Sottocodice di errore"
       },
+      "stove_warning": {
+        "name": "Messaggio di avviso",
+        "state": {
+          "none": "Nessun avviso",
+          "flue_gas_flap": "Serranda fumi aperta",
+          "not_in_position": "Stufa non in posizione",
+          "flaps_open": "Serranda antiritorno di fiamma o serranda fumi aperta",
+          "air_flaps_calibrating": "Calibrazione delle serrande dell'aria",
+          "low_pressure": "Depressione insufficiente",
+          "lid_or_door_open": "Coperchio del serbatoio o porta aperti",
+          "door_open": "Porta aperta",
+          "lid_open": "Coperchio del serbatoio pellet aperto",
+          "room_sensor_lost": "Segnale del sensore ambiente perso",
+          "other": "Altro avviso"
+        }
+      },
       "warning_code": {
         "name": "Codice di avviso"
       },
