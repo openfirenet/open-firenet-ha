@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, get_model_name
 from .coordinator import OpenFirenetCoordinator
+from .extensions import OpenFirenetExtensionEntity, register_extension_platform
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -103,6 +104,35 @@ async def async_setup_entry(
         ]
         + [OpenFirenetSchedulePendingSensor(coordinator, entry, SCHEDULE_PENDING)]
     )
+    register_extension_platform(
+        coordinator,
+        entry,
+        async_add_entities,
+        binary=True,
+        factory=lambda ext_s, val_s: OpenFirenetExtensionBinarySensor(coordinator, entry, ext_s, val_s),
+    )
+
+
+class OpenFirenetExtensionBinarySensor(OpenFirenetExtensionEntity, BinarySensorEntity):
+    """Binary sensor backed by a bridge extension value."""
+
+    def __init__(
+        self,
+        coordinator: OpenFirenetCoordinator,
+        entry: ConfigEntry,
+        ext_schema: dict[str, Any],
+        val_schema: dict[str, Any],
+    ) -> None:
+        super().__init__(coordinator, entry, ext_schema, val_schema)
+        self._attr_unique_id = f"{entry.entry_id}_ext_bin_{self._ext_id}_{self._val_key}"
+        self._attr_device_class = (
+            BinarySensorDeviceClass.PROBLEM if val_schema.get("kind") == "binary_alert" else None
+        )
+
+    @property
+    def is_on(self) -> bool | None:
+        val = self._raw_value()
+        return bool(val) if val is not None else None
 
 
 class OpenFirenetBinarySensor(
