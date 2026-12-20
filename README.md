@@ -19,7 +19,7 @@ Custom Home Assistant integration for RIKA pellet stoves controlled via the [ope
 - **Eco Mode**: a switch for the stove's eco mode, offered only when the stove says the mode is possible (it can always be switched off), and a diagnostic sensor *Eco Mode Possible*.
 - **Stoves on firmware 2.25** (e.g. SUMO, needs bridge firmware 4.9 or later, and 5.3 or later for the stove model and the counters): they take one heating time range a day, so the integration creates 14 time entities instead of 28 and refuses to copy a Home Assistant schedule that has more than one range a day.
 - **Hopper Lid Sensor**: Real-time detection when the pellet hopper lid is opened.
-- **HC-SR04 Hopper Monitoring**: When enabled in the bridge web interface, adds the hopper fill percentage and low-level alert; the entities appear on the next state update.
+- **Bridge extensions**. Enable a module on the bridge to discover its sensors on the next update. Home Assistant uses the labels, units and value types from `/api/extensions` and reads live values from `/api/state`. For example, a pellet level module can report distance, fill percentage, remaining mass and a low-level alert. Stopped modules appear as unavailable.
 - **Full Sensor Telemetry**: Room temperature, target temperature, combustion chamber temperature, board temperature, pellet consumption counters, service countdown, draft and auger RPMs, operating state, error and warning codes, and WiFi signal strength.
 - **Lifetime Counters**: ignitions and on/off cycles, as in the stove's Info menu.
 - **Thermostat Power Level**: one of the stove's thermostat settings (1 to 4), on firmware 2.25, 2.28 and 2.29 with bridge firmware 5.4.0 or later.
@@ -136,7 +136,7 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `binary_sensor.open_firenet_combustion_active` | Combustion Active | — | Stove is actively burning pellets / flame present |
 | `binary_sensor.open_firenet_stove_error` | Stove Error | `problem` | Stove reports an error state |
 | `binary_sensor.open_firenet_pellet_hopper_lid` | Pellet Hopper Lid | `door` | Open (`on`) when pellet hopper lid is raised |
-| `binary_sensor.open_firenet_low_pellet_level` | Low Pellet Level | `problem` | `on` when a valid HC-SR04 measurement is at or below its configured alert threshold |
+| `binary_sensor.open_firenet_low_pellet_level` | Low Pellet Level | `problem` | `on` when a valid legacy HC-SR04 measurement is at or below its configured alert threshold |
 | `binary_sensor.open_firenet_external_request` | External Request | — | State of the stove's external request input, the contact a room thermostat or an interlock is wired to *(Diagnostic)* |
 | `binary_sensor.open_firenet_eco_mode_possible` | Eco Mode Possible | — | `on` when the stove says its eco mode is possible *(Diagnostic; stoves that have an eco mode)* |
 
@@ -164,7 +164,7 @@ The **Install** button downloads the release, checks its signature and checksum,
 | `sensor.open_firenet_stove_state` | Stove State | — | State of the stove, shown in your language. Its value is a key to use in automations: `off`, `standby`, `ignition`, `flame_start`, `heating`, `cleaning`, `burn_off`, `splitlog`, `splitlog_check`, `splitlog_refuel`, `splitlog_no_refuel`, `unknown` |
 | `sensor.open_firenet_actual_heating_power` | Actual Heating Power | % | Power the stove really runs at; in comfort mode the stove sets it itself *(bridge firmware 4.2.0 or later)* |
 | `sensor.open_firenet_air_flaps` / `_air_flaps_target` | Air Flaps / Air Flaps Target | % | Position of the air flaps and the position asked for *(stoves that report them)* |
-| `sensor.open_firenet_pellet_hopper_fill` | Pellet Hopper Fill | % | HC-SR04 hopper fill; offered when enabled and unknown until a valid reading is available |
+| `sensor.open_firenet_pellet_hopper_fill` | Pellet Hopper Fill | % | Legacy HC-SR04 hopper fill, offered when enabled and unknown until a valid reading is available |
 | `sensor.open_firenet_wifi_signal_strength` | WiFi Signal Strength | dBm | Open Firenet bridge RSSI |
 | `sensor.open_firenet_uptime` | Uptime | s | ESP32 uptime in seconds |
 

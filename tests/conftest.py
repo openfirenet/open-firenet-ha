@@ -103,6 +103,8 @@ class FakeBridge:
     def __init__(self) -> None:
         self.state = copy.deepcopy(INITIAL_STATE)
         self.posts: list[dict] = []
+        self.extensions = []
+        self.extension_gets = 0
         self.gets = 0
         self.fail_posts = False
         self.refuse_name = False  # bridge firmware 4.0: 403 when called under a name it does not know
@@ -115,6 +117,12 @@ class FakeBridge:
             {"ok": False, "refused": "host", "host": "stove.example.org", "ip": "192.168.1.93", "error": "refused"},
             status=403,
         )
+
+    async def _get_extensions(self, request: web.Request) -> web.Response:
+        self.extension_gets += 1
+        if self.extensions is None:
+            return web.Response(status=503)
+        return web.json_response({"extensions": self.extensions})
 
     async def _get_state(self, request: web.Request) -> web.Response:
         if self.refuse_name:
@@ -153,6 +161,7 @@ class FakeBridge:
 
     def app(self) -> web.Application:
         app = web.Application()
+        app.router.add_get("/api/extensions", self._get_extensions)
         app.router.add_get("/api/state", self._get_state)
         app.router.add_post("/api/controls", self._post_controls)
         return app

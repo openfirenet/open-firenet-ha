@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import BridgeRefusedName, OpenFirenetClient, StoveNotReady
 from .const import DOMAIN
+from .extensions import ExtensionValue, modules, parse_extensions
 from .schedule import (
     SLOT_COUNT,
     TooManySlots,
@@ -43,30 +44,11 @@ def _to_snake(key: str) -> str:
     return _STATE_KEY_ALIASES.get(key) or _CAMEL_BOUNDARY.sub("_", key).lower()
 
 
-def _normalize_hopper(state: dict) -> dict:
-    """Expose HC-SR04 extension readings through the existing hopper sensor keys."""
-    hopper = state.get("extensions", {}).get("hcsr04")
-    if hopper is None:
-        return state
-
-    enabled = hopper.get("enabled") is True
-    values = hopper.get("values", {}) if enabled and hopper.get("running") is True else {}
-    low_level = values.get("low_level")
-    return {
-        **state,
-        "sensors": {
-            **state.get("sensors", {}),
-            "hopper_enabled": enabled,
-            "hopper_fill_percent": values.get("fill_percent"),
-            "hopper_valid": isinstance(low_level, bool),
-            "hopper_low_level": low_level,
-        },
-    }
-
-
 class OpenFirenetCoordinator(DataUpdateCoordinator):
     def __init__(self, hass: HomeAssistant, host: str, scan_interval: int) -> None:
         self.host = host
+        self.extension_values: dict[str, ExtensionValue] = {}
+        self._extension_signature = None
         self._client = OpenFirenetClient(host, async_get_clientsession(hass))
         super().__init__(
             hass,
@@ -80,7 +62,9 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self) -> dict:
         try:
             async with asyncio.timeout(10):
-                return _normalize_hopper(await self._client.fetch_state())
+                state = await self._client.fetch_state()
+            await self._refresh_extensions(state)
+            return state
         except BridgeRefusedName as err:
             raise UpdateFailed(
                 f"The bridge does not answer under the name {err.host or self.host}. Open its page by its IP address"
@@ -91,6 +75,25 @@ class OpenFirenetCoordinator(DataUpdateCoordinator):
             raise UpdateFailed(f"Timeout connecting to {self.host}") from err
         except aiohttp.ClientError as err:
             raise UpdateFailed(f"Error communicating with {self.host}: {err}") from err
+
+    async def _refresh_extensions(self, state: dict) -> None:
+        """Fetch descriptions on discovery, activation or firmware change."""
+        extensions = modules(state)
+        enabled = frozenset(key for key, item in extensions.items() if item.get("enabled") is True)
+        signature = (state.get("device", {}).get("version"), enabled)
+        if not enabled:
+            self._extension_signature = None
+            return
+        if signature == self._extension_signature:
+            return
+        try:
+            values = parse_extensions(await self._client.fetch_extensions())
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            _LOGGER.debug("Could not load extension descriptions: %s", err)
+            return
+        if values:
+            self.extension_values = values
+            self._extension_signature = signature
 
     async def async_set_controls(self, **kwargs) -> None:
         # A command that the bridge refuses or that cannot reach it is shown as a message, not as a raw HTTP error.

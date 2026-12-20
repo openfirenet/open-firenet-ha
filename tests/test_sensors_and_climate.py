@@ -85,19 +85,26 @@ async def test_hopper_entities_appear_when_enabled_and_track_validity(hass, brid
 
 
 async def test_hopper_entities_read_hcsr04_extension(hass, bridge):
+    bridge.extensions = [{
+        "id": "hcsr04", "name": "Hopper",
+        "values": [
+            {"key": "fill_percent", "label": "Fill", "kind": "percent", "unit": "%", "is_binary": False},
+            {"key": "low_level", "label": "Low", "kind": "binary_alert", "is_binary": True},
+        ],
+    }]
     hopper = {"enabled": False, "running": False, "values": {}}
     bridge.state["extensions"] = {"hcsr04": hopper}
     entry = await _setup(hass, bridge)
-    assert _entity_id(hass, entry, "sensor", "sensor_hopper_fill_percent") is None
-    assert _entity_id(hass, entry, "binary_sensor", "hopper_low_level") is None
+    assert _entity_id(hass, entry, "sensor", "sensor_extension_hcsr04.fill_percent") is None
+    assert _entity_id(hass, entry, "binary_sensor", "extension_hcsr04.low_level") is None
 
     coordinator = hass.data[DOMAIN][entry.entry_id]
     hopper.update(enabled=True, running=True, values={"fill_percent": 0, "low_level": True})
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    fill_id = _entity_id(hass, entry, "sensor", "sensor_hopper_fill_percent")
-    alert_id = _entity_id(hass, entry, "binary_sensor", "hopper_low_level")
+    fill_id = _entity_id(hass, entry, "sensor", "sensor_extension_hcsr04.fill_percent")
+    alert_id = _entity_id(hass, entry, "binary_sensor", "extension_hcsr04.low_level")
     assert hass.states.get(fill_id).state == "0"
     assert hass.states.get(alert_id).state == "on"
 
@@ -112,6 +119,36 @@ async def test_hopper_entities_read_hcsr04_extension(hass, bridge):
     await hass.async_block_till_done()
     assert hass.states.get(fill_id).state == "unknown"
     assert hass.states.get(alert_id).state == "unavailable"
+    assert bridge.extension_gets == 1
+    assert hass.states.get(fill_id).attributes["unit_of_measurement"] == "%"
+    assert hass.states.get(alert_id).attributes["device_class"] == "problem"
+
+
+async def test_extension_schema_retry_and_independent_modules(hass, bridge):
+    bridge.extensions = None
+    bridge.state["extensions"] = {
+        key: {"enabled": True, "running": True, "values": {"distance": reading}}
+        for key, reading in (("vl53l0x", 10), ("other", 20))
+    }
+    entry = await _setup(hass, bridge)
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    assert coordinator.last_update_success
+    bridge.extensions = [
+        {"id": key, "values": [{"key": "distance", "unit": "cm", "kind": "distance", "is_binary": False}]}
+        for key in bridge.state["extensions"]
+    ]
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    first = _entity_id(hass, entry, "sensor", "sensor_extension_vl53l0x.distance")
+    second = _entity_id(hass, entry, "sensor", "sensor_extension_other.distance")
+    assert hass.states.get(first).state == "10"
+    assert hass.states.get(second).state == "20"
+    bridge.state["extensions"]["vl53l0x"]["running"] = False
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(first).state == "unavailable"
+    assert hass.states.get(second).state == "20"
+    assert bridge.extension_gets == 2
 
 
 async def test_room_temperature_unavailable_without_room_sensor(hass, bridge):

@@ -21,7 +21,7 @@ from .coordinator import OpenFirenetCoordinator
 
 @dataclass(frozen=True, kw_only=True)
 class OpenFirenetBinarySensorDescription(BinarySensorEntityDescription):
-    value_fn: Callable[[dict[str, Any]], bool]
+    value_fn: Callable[[dict[str, Any]], bool | None]
     optional: bool = False
     offered_fn: Callable[[dict[str, Any]], bool] | None = None
     available_fn: Callable[[dict[str, Any]], bool] | None = None
@@ -130,7 +130,22 @@ async def async_setup_entry(
         unique_id = f"{entry.entry_id}_{description.key}"
         return registry.async_get_entity_id("binary_sensor", DOMAIN, unique_id) is not None
 
-    offered = [description for description in BINARY_SENSOR_TYPES if _offered(description)]
+    def _descriptions():
+        yield from BINARY_SENSOR_TYPES
+        for value in coordinator.extension_values.values():
+            if value.binary is not True:
+                continue
+            yield OpenFirenetBinarySensorDescription(
+                key=value.key,
+                name=value.name,
+                device_class=BinarySensorDeviceClass.PROBLEM if value.kind == "binary_alert" else None,
+                optional=True,
+                offered_fn=value.enabled,
+                available_fn=value.available,
+                value_fn=value.read,
+            )
+
+    offered = [description for description in _descriptions() if _offered(description)]
     async_add_entities(
         [OpenFirenetBinarySensor(coordinator, entry, description) for description in offered]
         + [OpenFirenetSchedulePendingSensor(coordinator, entry, SCHEDULE_PENDING)]
@@ -141,7 +156,7 @@ async def async_setup_entry(
     def _add_new_optional_entities() -> None:
         new_descriptions = [
             description
-            for description in BINARY_SENSOR_TYPES
+            for description in _descriptions()
             if description.key not in added_keys and _offered(description)
         ]
         if new_descriptions:
@@ -168,7 +183,7 @@ class OpenFirenetBinarySensor(
         super().__init__(coordinator)
         self.entity_description = description
         self._entry = entry
-        self._attr_translation_key = description.key
+        self._attr_translation_key = None if description.key.startswith("extension_") else description.key
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
 
     @property

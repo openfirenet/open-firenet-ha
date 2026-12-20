@@ -103,6 +103,12 @@ class OpenFirenetClient:
             # make the whole state unreadable: it is replaced by U+FFFD.
             return json.loads((await resp.read()).decode("utf-8", errors="replace"))
 
+    async def fetch_extensions(self) -> dict[str, Any]:
+        """Get the bridge's extension descriptions separately from live readings."""
+        async with self._get_session().get(f"{self._base}/api/extensions", timeout=3) as resp:
+            resp.raise_for_status()
+            return await resp.json(content_type=None)
+
     async def _post(self, path: str, payload: dict[str, Any]) -> None:
         for attempt in (1, 2):
             try:

@@ -1,14 +1,8 @@
 # Changelog
 
-## v2.22.2 (2026-12-16)
-
-### Fixes
-- The pellet hopper fill and low-level entities now read the HC-SR04 extension data from current Open Firenet bridge firmware. Older bridge firmware that reports hopper data under `sensors` remains supported.
-
-## v2.22.1 (2026-12-16)
+## v2.23.0 (2026-12-18)
 
 ### New
-- HC-SR04 hopper monitoring in this fork: Home Assistant shows the pellet fill percentage and a low-level alert when monitoring is enabled on the Open Firenet bridge.
 - "Error Message" sensor: the stove's error in words and in your language, for example "Pellet tank empty" or "Pellet lid open", instead of a bare "Problem". When the stove reports several errors at once, its `errors` attribute lists them all. With a bridge on firmware older than 5.4.0, only an empty pellet tank is named and the other errors show as "Other error". (#88)
 
 ## v2.22.0 (2026-12-10)
