@@ -85,20 +85,6 @@ def _psram_build_supported(device: dict) -> bool:
     size = device.get("hardware_psram_size") or 0
     return device.get("hardware_psram") is True and isinstance(size, int) and size >= 8 * 1024 * 1024
 
-
-def ready_for_install(coordinator: OpenFirenetCoordinator) -> bool:
-    """Require positive confirmation from a connected stove, including the power command."""
-    data = coordinator.data or {}
-    stove = data.get("stove", {})
-    return (
-        coordinator.last_update_success
-        and data.get("device", {}).get("connected") is True
-        and stove.get("state") == "off"
-        and stove.get("is_burning") is False
-        and data.get("controls", {}).get("on") is False
-    )
-
-
 class OpenFirenetFirmwareUpdate(CoordinatorEntity[OpenFirenetCoordinator], UpdateEntity):
     _attr_has_entity_name = True
     _attr_translation_key = "firmware"
@@ -157,17 +143,15 @@ class OpenFirenetFirmwareUpdate(CoordinatorEntity[OpenFirenetCoordinator], Updat
 
     async def async_install(self, version: str | None, backup: bool, **kwargs) -> None:
         release = self._release
-        version = self.coordinator.scheduled_firmware_version or version
-        if self.in_progress:
-            raise HomeAssistantError("Firmware installation already in progress")
-        if release is None or not release.get("assets") or (version and version != release["version"]):
+        if release is None or not release.get("assets"):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="update_assets_missing")
         data = self.coordinator.data or {}
         device = data.get("device") or {}
+        stove = data.get("stove") or {}
 
         # The bridge restarts: only install while the stove is off, as the bridge's own page does. A stove in standby
         # is switched on and can ignite at any time.
-        if not ready_for_install(self.coordinator):
+        if stove.get("state") != "off" or stove.get("is_burning"):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="update_stove_running")
         # The bridge password (firmware 6.0) is also its update password; the option is for an update password alone.
         password = self._entry.options.get(CONF_OTA_PASSWORD) or self._entry.data.get(CONF_PASSWORD) or None
@@ -192,12 +176,6 @@ class OpenFirenetFirmwareUpdate(CoordinatorEntity[OpenFirenetCoordinator], Updat
                 self._attr_update_percentage = percent
                 self.async_write_ha_state()
 
-            # The stove could have restarted while the signed image was downloading.
-            await self.coordinator.async_refresh()
-            if not ready_for_install(self.coordinator):
-                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="update_stove_running")
-            if self.installed_version != device.get("version"):
-                raise HomeAssistantError("Bridge firmware changed during download")
             await push_firmware(self.coordinator.host, firmware, password, _progress)
             await self._wait_for_version(release["version"])
         except OtaError as err:

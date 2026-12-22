@@ -120,9 +120,6 @@
       }
     },
     "switch": {
-      "install_after_shutdown": {
-        "name": "Installer cette mise à jour après extinction du poêle"
-      },
       "power": {
         "name": "Marche"
       },
@@ -426,9 +423,6 @@
     }
   },
   "exceptions": {
-    "no_pending_release": {
-      "message": "Aucune mise à jour du micrologiciel à programmer."
-    },
     "stove_not_ready": {
       "message": "Le poêle n'est pas encore prêt : la clé vient de démarrer ou n'est pas reliée au poêle. Rien n'a été envoyé ; réessayez dans quelques secondes."
     },

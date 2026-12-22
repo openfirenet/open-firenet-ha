@@ -120,9 +120,6 @@
       }
     },
     "switch": {
-      "install_after_shutdown": {
-        "name": "Instalar esta actualización cuando se apague la estufa"
-      },
       "power": {
         "name": "Encendido"
       },
@@ -426,9 +423,6 @@
     }
   },
   "exceptions": {
-    "no_pending_release": {
-      "message": "No hay ninguna actualización de firmware para programar."
-    },
     "stove_not_ready": {
       "message": "La estufa aún no está lista: el módulo acaba de arrancar o no está conectado a la estufa. No se ha enviado nada; inténtalo de nuevo en unos segundos."
     },
