@@ -79,7 +79,7 @@ class InstallAfterShutdownSwitch(CoordinatorEntity, SwitchEntity, RestoreEntity)
 
     @callback
     def _handle_coordinator_update(self):
-        if self._pending and ready_for_install(self.coordinator):
+        if self._pending and ready_for_install(self.coordinator, queued=True):
             update = self._update_state()
             if update and update.state in ("on", "off"):
                 version, self._pending = self._pending, None

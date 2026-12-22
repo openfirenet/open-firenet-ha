@@ -456,6 +456,12 @@
     "update_assets_missing": {
       "message": "Questa versione non ha un file firmware, un elenco di checksum o una firma utilizzabili da Home Assistant. Aggiorna con l'installer."
     },
+    "update_in_progress": {
+      "message": "È già in corso un’installazione del firmware."
+    },
+    "update_version_changed": {
+      "message": "La versione del firmware del bridge è cambiata durante il download."
+    },
     "update_stove_running": {
       "message": "La stufa non è spenta. Il bridge si riavvia durante un aggiornamento: spegni la stufa, poi riprova."
     },

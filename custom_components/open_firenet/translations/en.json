@@ -456,6 +456,12 @@
     "update_assets_missing": {
       "message": "This release has no firmware file, checksum list or signature that Home Assistant can use. Update with the installer."
     },
+    "update_in_progress": {
+      "message": "A firmware installation is already in progress."
+    },
+    "update_version_changed": {
+      "message": "The bridge firmware version changed during the download."
+    },
     "update_stove_running": {
       "message": "The stove is not off. The bridge restarts during an update, so switch the stove off, then try again."
     },

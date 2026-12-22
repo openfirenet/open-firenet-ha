@@ -456,6 +456,12 @@
     "update_assets_missing": {
       "message": "Cette version n'a pas de fichier de firmware, de liste de sommes de contrôle ou de signature utilisable par Home Assistant. Mettez à jour avec l'installateur."
     },
+    "update_in_progress": {
+      "message": "Une installation du micrologiciel est déjà en cours."
+    },
+    "update_version_changed": {
+      "message": "La version du micrologiciel du pont a changé pendant le téléchargement."
+    },
     "update_stove_running": {
       "message": "Le poêle n'est pas éteint. La clé redémarre pendant une mise à jour : éteignez le poêle, puis réessayez."
     },

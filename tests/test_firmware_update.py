@@ -145,10 +145,12 @@ async def test_queue_waits_for_confirmed_shutdown_and_runs_once(hass, bridge, ot
 
 
 async def test_queue_does_not_follow_a_different_release(hass, bridge, ota):
-    coordinator, switch = await _queue(hass, bridge, ota)
+    _, switch = await _queue(hass, bridge, ota)
+    entry_id = er.async_get(hass).async_get(switch).config_entry_id
     with patch(FETCH, return_value={**RELEASE, "version": "5.0.0"}):
-        async_fire_time_changed(hass, dt_util.utcnow() + update_module.SCAN_INTERVAL)
+        assert await hass.config_entries.async_reload(entry_id)
         await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][entry_id]
     bridge.state["stove"].update(state="off", is_burning=False)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
@@ -172,6 +174,24 @@ async def test_queue_can_be_cancelled(hass, bridge, ota):
     bridge.state["stove"].update(state="off", is_burning=False)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
+    assert ota.downloads == 0
+
+
+async def test_manual_install_without_stove_connection(hass, bridge, ota):
+    ota.bridge = bridge
+    bridge.state["device"]["connected"] = False
+    entry = await _setup_with(hass, bridge)
+    await _install(hass, entry)
+    assert len(ota.sent) == 1
+
+
+async def test_queue_waits_for_stove_connection(hass, bridge, ota):
+    coordinator, switch = await _queue(hass, bridge, ota)
+    bridge.state["device"]["connected"] = False
+    bridge.state["stove"].update(state="off", is_burning=False)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).state == "on"
     assert ota.downloads == 0
 
 
