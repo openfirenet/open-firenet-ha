@@ -2,16 +2,22 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components import persistent_notification
 from homeassistant.components.switch import (
     SwitchEntity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, get_model_name
 from .coordinator import OpenFirenetCoordinator
+from .update import ready_for_install
 
 
 async def async_setup_entry(
@@ -20,10 +26,80 @@ async def async_setup_entry(
     coordinator: OpenFirenetCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([
         OpenFirenetPowerSwitch(coordinator, entry),
+        InstallAfterShutdownSwitch(coordinator, entry),
         OpenFirenetScheduleSwitch(coordinator, entry),
         OpenFirenetFrostProtectionSwitch(coordinator, entry),
         OpenFirenetEcoModeSwitch(coordinator, entry),
     ])
+
+
+class InstallAfterShutdownSwitch(CoordinatorEntity, SwitchEntity, RestoreEntity):
+    """Queue only the release selected by the user. Never issue a stove command."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "install_after_shutdown"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:clock-check-outline"
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.entry_id}_switch_install_after_shutdown"
+        self._attr_device_info = {"identifiers": {(DOMAIN, entry.entry_id)}}
+        self._update_id = f"{entry.entry_id}_update_firmware"
+        self._pending: str | None = None
+
+    @property
+    def is_on(self):
+        return self._pending is not None
+
+    @property
+    def extra_state_attributes(self):
+        return {"pending_version": self._pending}
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last and last.state == "on":
+            self._pending = last.attributes.get("pending_version")
+
+    def _update_state(self):
+        entity_id = er.async_get(self.hass).async_get_entity_id("update", DOMAIN, self._update_id)
+        return self.hass.states.get(entity_id) if entity_id else None
+
+    async def async_turn_on(self, **kwargs):
+        update = self._update_state()
+        if not update or update.state != "on" or update.attributes.get("in_progress"):
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_pending_release")
+        self._pending = update.attributes["latest_version"]
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs):
+        self._pending = None
+        self.async_write_ha_state()
+
+    @callback
+    def _handle_coordinator_update(self):
+        if self._pending and ready_for_install(self.coordinator):
+            update = self._update_state()
+            if update and update.state in ("on", "off"):
+                version, self._pending = self._pending, None
+                if (update.state == "on" and update.attributes.get("latest_version") == version
+                        and not update.attributes.get("in_progress")):
+                    self.hass.async_create_task(self._install(update.entity_id, version))
+        super()._handle_coordinator_update()
+
+    async def _install(self, entity_id, version):
+        # update.install only accepts a version for integrations offering arbitrary releases.
+        # Pin the expected release locally while the service dispatches the request.
+        self.coordinator.scheduled_firmware_version = version
+        try:
+            await self.hass.services.async_call(
+                "update", "install", {"entity_id": entity_id}, blocking=True
+            )
+        except HomeAssistantError as err:
+            persistent_notification.async_create(self.hass, str(err), title=f"Open Firenet · {version}")
+        finally:
+            self.coordinator.scheduled_firmware_version = None
 
 
 class OpenFirenetPowerSwitch(

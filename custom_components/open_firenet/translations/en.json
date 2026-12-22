@@ -120,6 +120,9 @@
       }
     },
     "switch": {
+      "install_after_shutdown": {
+        "name": "Install this firmware update when the stove is off"
+      },
       "power": {
         "name": "Power"
       },
@@ -423,6 +426,9 @@
     }
   },
   "exceptions": {
+    "no_pending_release": {
+      "message": "No firmware update is available to schedule."
+    },
     "stove_not_ready": {
       "message": "The stove is not ready yet: the bridge has just started or is not linked to the stove. Nothing was sent; try again in a few seconds."
     },
