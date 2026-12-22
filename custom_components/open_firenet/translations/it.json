@@ -120,6 +120,9 @@
       }
     },
     "switch": {
+      "install_after_shutdown": {
+        "name": "Installa questo aggiornamento allo spegnimento della stufa"
+      },
       "power": {
         "name": "Accensione"
       },
@@ -423,6 +426,9 @@
     }
   },
   "exceptions": {
+    "no_pending_release": {
+      "message": "Nessun aggiornamento firmware da programmare."
+    },
     "stove_not_ready": {
       "message": "La stufa non è ancora pronta: il bridge è appena stato avviato o non è collegato alla stufa. Non è stato inviato nulla; riprova tra qualche secondo."
     },
