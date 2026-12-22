@@ -9,7 +9,8 @@ from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.const import CONF_HOST, CONF_SCAN_INTERVAL
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.open_firenet import update as update_module
 from custom_components.open_firenet.const import CONF_OTA_PASSWORD, DOMAIN
@@ -41,6 +42,19 @@ async def test_newer_release_is_announced(hass, bridge):
     assert state.attributes["latest_version"] == "4.0.0"
     assert state.attributes["release_url"] == "https://example.org/r"
     assert state.attributes["supported_features"] & UpdateEntityFeature.INSTALL
+
+
+async def test_release_refreshes_without_reloading_entry(hass, bridge):
+    entry = await _setup(hass, bridge, {"version": "2.1.0", "url": "", "notes": ""})
+    entity_id = _entity_id(hass, entry)
+    assert hass.states.get(entity_id).state == "off"
+    with patch(FETCH, return_value={"version": "6.0.0", "url": "", "notes": ""}) as fetch:
+        async_fire_time_changed(hass, dt_util.utcnow() + update_module.SCAN_INTERVAL)
+        await hass.async_block_till_done()
+        fetch.assert_awaited_once()
+    state = hass.states.get(entity_id)
+    assert state.state == "on"
+    assert state.attributes["latest_version"] == "6.0.0"
 
 
 async def test_same_release_is_up_to_date(hass, bridge):
