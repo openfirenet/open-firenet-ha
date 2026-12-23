@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.24.1 (2026-12-23)
 
 ### Fixes
 - Bridge firmware updates: Home Assistant now looks for a new bridge firmware every six hours. It only did so when the integration loaded, so a new version did not show until Home Assistant was restarted or the integration reloaded. Contributed by @Nounours-82. (#94)
