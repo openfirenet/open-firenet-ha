@@ -460,7 +460,7 @@
       "message": "Une installation du micrologiciel est déjà en cours."
     },
     "update_version_changed": {
-      "message": "La version du micrologiciel du pont a changé pendant le téléchargement."
+      "message": "La version du micrologiciel de la clé a changé pendant le téléchargement."
     },
     "update_stove_running": {
       "message": "Le poêle n'est pas éteint. La clé redémarre pendant une mise à jour : éteignez le poêle, puis réessayez."

@@ -81,7 +81,8 @@ class InstallAfterShutdownSwitch(CoordinatorEntity, SwitchEntity, RestoreEntity)
     def _handle_coordinator_update(self):
         if self._pending and ready_for_install(self.coordinator, queued=True):
             update = self._update_state()
-            if update and update.state in ("on", "off"):
+            # Until GitHub answers, the update entity reports "off" without a release URL.
+            if update and update.state in ("on", "off") and update.attributes.get("release_url"):
                 version, self._pending = self._pending, None
                 if (update.state == "on" and update.attributes.get("latest_version") == version
                         and not update.attributes.get("in_progress")):

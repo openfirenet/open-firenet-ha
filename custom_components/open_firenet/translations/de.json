@@ -460,7 +460,7 @@
       "message": "Eine Firmware-Installation läuft bereits."
     },
     "update_version_changed": {
-      "message": "Die Firmware-Version der Bridge hat sich während des Downloads geändert."
+      "message": "Die Firmware-Version des Sticks hat sich während des Downloads geändert."
     },
     "update_stove_running": {
       "message": "Der Ofen ist nicht aus. Die Bridge startet während eines Updates neu: Schalten Sie den Ofen aus und versuchen Sie es dann erneut."

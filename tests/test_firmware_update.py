@@ -9,6 +9,7 @@ from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.const import CONF_HOST, CONF_SCAN_INTERVAL
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_component import async_update_entity
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.open_firenet import update as update_module
@@ -155,6 +156,28 @@ async def test_queue_does_not_follow_a_different_release(hass, bridge, ota):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert ota.downloads == 0
+    assert hass.states.get(switch).state == "off"
+
+
+async def test_queue_waits_for_successful_release_check_after_reload(hass, bridge, ota):
+    _, switch = await _queue(hass, bridge, ota)
+    entry_id = er.async_get(hass).async_get(switch).config_entry_id
+    with patch(FETCH, return_value=None):
+        assert await hass.config_entries.async_reload(entry_id)
+        await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][entry_id]
+    bridge.state["stove"].update(state="off", is_burning=False)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).attributes["pending_version"] == "4.0.0"
+    assert ota.downloads == 0
+
+    update = er.async_get(hass).async_get_entity_id("update", DOMAIN, f"{entry_id}_update_firmware")
+    with patch(FETCH, return_value=RELEASE):
+        await async_update_entity(hass, update)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert len(ota.sent) == 1
     assert hass.states.get(switch).state == "off"
 
 

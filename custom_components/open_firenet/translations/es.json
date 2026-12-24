@@ -460,7 +460,7 @@
       "message": "Ya hay una instalación de firmware en curso."
     },
     "update_version_changed": {
-      "message": "La versión del firmware del puente cambió durante la descarga."
+      "message": "La versión del firmware del módulo cambió durante la descarga."
     },
     "update_stove_running": {
       "message": "La estufa no está apagada. El módulo se reinicia durante una actualización: apaga la estufa y vuelve a intentarlo."
