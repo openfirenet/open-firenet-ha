@@ -109,8 +109,11 @@ class OpenFirenetFirmwareUpdate(CoordinatorEntity[OpenFirenetCoordinator], Updat
     _attr_supported_features = (
         UpdateEntityFeature.INSTALL | UpdateEntityFeature.PROGRESS | UpdateEntityFeature.RELEASE_NOTES
     )
-    # The coordinator polls the bridge; the release check has its own, slower, rhythm (SCAN_INTERVAL).
-    _attr_should_poll = True
+
+    @property
+    def should_poll(self) -> bool:
+        """Override CoordinatorEntity's no-poll property for the separate GitHub check."""
+        return True
 
     def __init__(self, coordinator: OpenFirenetCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
