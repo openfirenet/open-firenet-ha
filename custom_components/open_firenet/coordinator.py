@@ -45,6 +45,8 @@ def _to_snake(key: str) -> str:
 
 
 class OpenFirenetCoordinator(DataUpdateCoordinator):
+    scheduled_firmware_version: str | None = None
+
     def __init__(self, hass: HomeAssistant, host: str, scan_interval: int, password: str | None = None) -> None:
         self.host = host
         self._client = OpenFirenetClient(host, async_get_clientsession(hass), password)

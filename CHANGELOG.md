@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- An optional switch lets you schedule the offered bridge firmware update once the stove has shut down. You can cancel it before installation starts. (#95)
+
 ## v2.24.1 (2026-12-23)
 
 ### Fixes

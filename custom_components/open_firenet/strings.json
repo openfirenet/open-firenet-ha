@@ -120,6 +120,9 @@
       }
     },
     "switch": {
+      "install_after_shutdown": {
+        "name": "Install this firmware update when the stove is off"
+      },
       "power": {
         "name": "Power"
       },
@@ -423,6 +426,9 @@
     }
   },
   "exceptions": {
+    "no_pending_release": {
+      "message": "No firmware update is available to schedule."
+    },
     "stove_not_ready": {
       "message": "The stove is not ready yet: the bridge has just started or is not linked to the stove. Nothing was sent; try again in a few seconds."
     },
@@ -449,6 +455,12 @@
     },
     "update_assets_missing": {
       "message": "This release has no firmware file, checksum list or signature that Home Assistant can use. Update with the installer."
+    },
+    "update_in_progress": {
+      "message": "A firmware installation is already in progress."
+    },
+    "update_version_changed": {
+      "message": "The bridge firmware version changed during the download."
     },
     "update_stove_running": {
       "message": "The stove is not off. The bridge restarts during an update, so switch the stove off, then try again."

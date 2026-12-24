@@ -9,6 +9,7 @@ from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.const import CONF_HOST, CONF_SCAN_INTERVAL
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_component import async_update_entity
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
@@ -128,6 +129,127 @@ async def _install(hass, entry):
     await hass.services.async_call(
         "update", "install", {"entity_id": _entity_id(hass, entry)}, blocking=True
     )
+
+
+async def _queue(hass, bridge, ota):
+    ota.bridge = bridge
+    bridge.state["stove"].update(state="heating", is_burning=True)
+    entry = await _setup_with(hass, bridge)
+    switch = er.async_get(hass).async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_switch_install_after_shutdown")
+    assert hass.states.get(switch).state == "off"
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    assert hass.states.get(switch).attributes["pending_version"] == "4.0.0"
+    return hass.data[DOMAIN][entry.entry_id], switch
+
+
+async def test_queue_waits_for_confirmed_shutdown_and_runs_once(hass, bridge, ota):
+    coordinator, switch = await _queue(hass, bridge, ota)
+    for state, burning, power in (("standby", False, False), ("off", True, False),
+                                  ("off", False, True), ("off", None, False)):
+        bridge.state["stove"].update(state=state, is_burning=burning)
+        bridge.state["controls"]["on"] = power
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert ota.downloads == 0
+    bridge.state["stove"]["is_burning"] = False
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    await coordinator.async_refresh()
+    assert len(ota.sent) == 1
+    assert hass.states.get(switch).state == "off"
+
+
+async def test_queue_does_not_follow_a_different_release(hass, bridge, ota):
+    _, switch = await _queue(hass, bridge, ota)
+    entry_id = er.async_get(hass).async_get(switch).config_entry_id
+    with patch(FETCH, return_value={**RELEASE, "version": "5.0.0"}):
+        assert await hass.config_entries.async_reload(entry_id)
+        await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][entry_id]
+    bridge.state["stove"].update(state="off", is_burning=False)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert ota.downloads == 0
+    assert hass.states.get(switch).state == "off"
+
+
+async def test_queue_waits_for_successful_release_check_after_reload(hass, bridge, ota):
+    _, switch = await _queue(hass, bridge, ota)
+    entry_id = er.async_get(hass).async_get(switch).config_entry_id
+    with patch(FETCH, return_value=None):
+        assert await hass.config_entries.async_reload(entry_id)
+        await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][entry_id]
+    bridge.state["stove"].update(state="off", is_burning=False)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).attributes["pending_version"] == "4.0.0"
+    assert ota.downloads == 0
+
+    update = er.async_get(hass).async_get_entity_id("update", DOMAIN, f"{entry_id}_update_firmware")
+    with patch(FETCH, return_value=RELEASE):
+        await async_update_entity(hass, update)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert len(ota.sent) == 1
+    assert hass.states.get(switch).state == "off"
+
+
+async def test_queue_survives_reload(hass, bridge, ota):
+    _, switch = await _queue(hass, bridge, ota)
+    entry_id = er.async_get(hass).async_get(switch).config_entry_id
+    with patch(FETCH, return_value=RELEASE):
+        assert await hass.config_entries.async_reload(entry_id)
+        await hass.async_block_till_done()
+    assert hass.states.get(switch).attributes["pending_version"] == "4.0.0"
+    assert not ota.sent
+
+
+async def test_queue_can_be_cancelled(hass, bridge, ota):
+    coordinator, switch = await _queue(hass, bridge, ota)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    bridge.state["stove"].update(state="off", is_burning=False)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert ota.downloads == 0
+
+
+async def test_manual_install_without_stove_connection(hass, bridge, ota):
+    ota.bridge = bridge
+    bridge.state["device"]["connected"] = False
+    entry = await _setup_with(hass, bridge)
+    await _install(hass, entry)
+    assert len(ota.sent) == 1
+
+
+async def test_queue_waits_for_stove_connection(hass, bridge, ota):
+    coordinator, switch = await _queue(hass, bridge, ota)
+    bridge.state["device"]["connected"] = False
+    bridge.state["stove"].update(state="off", is_burning=False)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).state == "on"
+    assert ota.downloads == 0
+
+
+async def test_manual_install_stops_if_final_refresh_fails(hass, bridge, ota):
+    ota.bridge = bridge
+    entry = await _setup_with(hass, bridge)
+    bridge.refuse_name = True
+
+    with pytest.raises(HomeAssistantError):
+        await _install(hass, entry)
+
+    assert ota.downloads == 1
+    assert not ota.sent
+
+
+async def test_restart_before_transfer_blocks_install(hass, bridge, ota):
+    entry = await _setup_with(hass, bridge)
+    bridge.state["stove"].update(state="heating", is_burning=True)
+    with pytest.raises(HomeAssistantError):
+        await _install(hass, entry)
+    assert not ota.sent
 
 
 async def test_install_downloads_checks_and_sends(hass, bridge, ota):

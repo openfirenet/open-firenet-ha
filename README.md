@@ -23,6 +23,8 @@ Custom Home Assistant integration for RIKA pellet stoves controlled via the [ope
 - **Lifetime Counters**: ignitions and on/off cycles, as in the stove's Info menu.
 - **Thermostat Power Level**: one of the stove's thermostat settings (1 to 4), on firmware 2.25, 2.28 and 2.29 with bridge firmware 5.4.0 or later.
 - **Bridge Firmware Updates**: a new bridge firmware shows in Home Assistant's updates and is installed over Wi-Fi from there.
+  Home Assistant checks GitHub every six hours. To defer the available release, enable **Install this firmware update when the stove is off** on the bridge device. Turn it off to cancel while waiting. The switch never stops the stove. If the stove is already off, installation can start at the next status refresh. Standby does not qualify.
+  The switch resets when installation starts. If the available version changes, the new release needs a separate request. A failed installation raises a notification and does not retry automatically.
 - **36 RIKA and ANIMO Stove Models**: Automatic model detection and naming in device registry (DOMO, PARO, SUMO, FILO, COMO, ANIMO PURE, etc.).
 - **Five languages**: English, French, German, Italian and Spanish, for the entity names and the stove states.
 

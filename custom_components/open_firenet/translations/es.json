@@ -120,6 +120,9 @@
       }
     },
     "switch": {
+      "install_after_shutdown": {
+        "name": "Instalar esta actualización cuando se apague la estufa"
+      },
       "power": {
         "name": "Encendido"
       },
@@ -423,6 +426,9 @@
     }
   },
   "exceptions": {
+    "no_pending_release": {
+      "message": "No hay ninguna actualización de firmware para programar."
+    },
     "stove_not_ready": {
       "message": "La estufa aún no está lista: el módulo acaba de arrancar o no está conectado a la estufa. No se ha enviado nada; inténtalo de nuevo en unos segundos."
     },
@@ -449,6 +455,12 @@
     },
     "update_assets_missing": {
       "message": "Esta versión no tiene ningún archivo de firmware, lista de sumas de comprobación o firma utilizable por Home Assistant. Actualiza utilizando el instalador."
+    },
+    "update_in_progress": {
+      "message": "Ya hay una instalación de firmware en curso."
+    },
+    "update_version_changed": {
+      "message": "La versión del firmware del módulo cambió durante la descarga."
     },
     "update_stove_running": {
       "message": "La estufa no está apagada. El módulo se reinicia durante una actualización: apaga la estufa y vuelve a intentarlo."

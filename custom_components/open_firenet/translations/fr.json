@@ -120,6 +120,9 @@
       }
     },
     "switch": {
+      "install_after_shutdown": {
+        "name": "Installer cette mise à jour après extinction du poêle"
+      },
       "power": {
         "name": "Marche"
       },
@@ -423,6 +426,9 @@
     }
   },
   "exceptions": {
+    "no_pending_release": {
+      "message": "Aucune mise à jour du micrologiciel à programmer."
+    },
     "stove_not_ready": {
       "message": "Le poêle n'est pas encore prêt : la clé vient de démarrer ou n'est pas reliée au poêle. Rien n'a été envoyé ; réessayez dans quelques secondes."
     },
@@ -449,6 +455,12 @@
     },
     "update_assets_missing": {
       "message": "Cette version n'a pas de fichier de firmware, de liste de sommes de contrôle ou de signature utilisable par Home Assistant. Mettez à jour avec l'installateur."
+    },
+    "update_in_progress": {
+      "message": "Une installation du micrologiciel est déjà en cours."
+    },
+    "update_version_changed": {
+      "message": "La version du micrologiciel de la clé a changé pendant le téléchargement."
     },
     "update_stove_running": {
       "message": "Le poêle n'est pas éteint. La clé redémarre pendant une mise à jour : éteignez le poêle, puis réessayez."

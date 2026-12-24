@@ -120,6 +120,9 @@
       }
     },
     "switch": {
+      "install_after_shutdown": {
+        "name": "Installa questo aggiornamento allo spegnimento della stufa"
+      },
       "power": {
         "name": "Accensione"
       },
@@ -423,6 +426,9 @@
     }
   },
   "exceptions": {
+    "no_pending_release": {
+      "message": "Nessun aggiornamento firmware da programmare."
+    },
     "stove_not_ready": {
       "message": "La stufa non è ancora pronta: il bridge è appena stato avviato o non è collegato alla stufa. Non è stato inviato nulla; riprova tra qualche secondo."
     },
@@ -449,6 +455,12 @@
     },
     "update_assets_missing": {
       "message": "Questa versione non ha un file firmware, un elenco di checksum o una firma utilizzabili da Home Assistant. Aggiorna con l'installer."
+    },
+    "update_in_progress": {
+      "message": "È già in corso un’installazione del firmware."
+    },
+    "update_version_changed": {
+      "message": "La versione del firmware del bridge è cambiata durante il download."
     },
     "update_stove_running": {
       "message": "La stufa non è spenta. Il bridge si riavvia durante un aggiornamento: spegni la stufa, poi riprova."
