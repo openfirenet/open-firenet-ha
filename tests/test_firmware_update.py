@@ -195,6 +195,18 @@ async def test_queue_waits_for_stove_connection(hass, bridge, ota):
     assert ota.downloads == 0
 
 
+async def test_manual_install_stops_if_final_refresh_fails(hass, bridge, ota):
+    ota.bridge = bridge
+    entry = await _setup_with(hass, bridge)
+    bridge.refuse_name = True
+
+    with pytest.raises(HomeAssistantError):
+        await _install(hass, entry)
+
+    assert ota.downloads == 1
+    assert not ota.sent
+
+
 async def test_restart_before_transfer_blocks_install(hass, bridge, ota):
     entry = await _setup_with(hass, bridge)
     bridge.state["stove"].update(state="heating", is_burning=True)

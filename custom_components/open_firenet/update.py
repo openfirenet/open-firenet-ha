@@ -88,13 +88,14 @@ def _psram_build_supported(device: dict) -> bool:
 
 def ready_for_install(coordinator: OpenFirenetCoordinator, *, queued: bool) -> bool:
     """Require a confirmed stove connection only for unattended updates."""
+    if not coordinator.last_update_success:
+        return False
     data = coordinator.data or {}
     stove = data.get("stove") or {}
     if not queued:
         return stove.get("state") == "off" and not stove.get("is_burning")
     return (
-        coordinator.last_update_success
-        and data.get("device", {}).get("connected") is True
+        data.get("device", {}).get("connected") is True
         and stove.get("state") == "off"
         and stove.get("is_burning") is False
         and data.get("controls", {}).get("on") is False
